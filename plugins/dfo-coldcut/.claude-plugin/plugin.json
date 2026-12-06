@@ -1,0 +1,62 @@
+{
+  "name": "dfo-coldcut",
+  "displayName": "Coldcut",
+  "version": "0.5.3",
+  "engines": { "claude-code": ">=2.1.330" },
+  "description": "When a session has sat idle and its cache has expired, Coldcut shortens the conversation before the next message, so it costs less to continue. Runs on your machine without a model call, and cut parts can be looked up again.",
+  "author": { "name": "Sebastian Swahn" },
+  "license": "CC-BY-ND-4.0",
+  "userConfig": {
+    "modus": {
+      "type": "string",
+      "title": "Modus",
+      "description": "skygge: only measures what it would have cut. kutt: cuts a cold, large, idle session. av: does nothing.",
+      "options": ["skygge", "kutt", "av"],
+      "default": "skygge"
+    },
+    "varm": {
+      "type": "string",
+      "title": "Varmt kutt",
+      "description": "The warm cut, at the end of a turn once the context has passed varm_min tokens: 300 000 by default, and the limit can be changed with varm_min. skygge: only measures. kutt: cuts. av: does nothing. Needs modus skygge or kutt.",
+      "options": ["av", "skygge", "kutt"],
+      "default": "av"
+    },
+    "varm_min": {
+      "type": "number",
+      "title": "Varmt kutt: grense",
+      "description": "Tokens the context must have passed before the warm cut, from 100 000 to 2 000 000. Anything else counts as 300 000. The app compacts by itself at about 368 000 of its 400 000. DFO_COLDCUT_VARM_MIN comes first.",
+      "default": 300000
+    },
+    "slakk": {
+      "type": "number",
+      "title": "Kaldt kutt: slakk",
+      "description": "Minutes a session must sit idle after its cache has expired before the cold cut, from 1 to 10. Anything else counts as 5. Fewer minutes cut more of the long pauses. DFO_COLDCUT_SLAKK comes first.",
+      "default": 5
+    },
+    "hale": {
+      "type": "number",
+      "title": "Kutt: hale",
+      "description": "Tokens of the newest messages a cut keeps word for word, from 10 000 to 40 000, for the cold and the warm cut. Anything else counts as 40 000. A smaller tail saves more and leaves less of the conversation word for word.",
+      "default": 40000
+    },
+    "hode": {
+      "type": "number",
+      "title": "Kutt: hode",
+      "description": "Tokens of the head a cut keeps (what was asked and answered before it), from 3 000 to 12 000, for the cold and the warm cut. Anything else counts as 12 000.",
+      "default": 12000
+    },
+    "kald_min": {
+      "type": "number",
+      "title": "Kaldt kutt: minste kontekst",
+      "description": "Tokens the context must have reached before a cold cut, from 100 000 to 160 000. Anything else counts as 160 000. The warm cut's limit is varm_min.",
+      "default": 160000
+    },
+    "stubber": {
+      "type": "string",
+      "title": "Kutt: stubber",
+      "description": "paa: a tool result of more than 8 000 characters in an older turn of the tail is kept as its first 2 000 and last 1 000 characters, with the way back (Snip's hent, a new Read, or oppslag.py). av: the tail is kept as it is.",
+      "options": ["av", "paa"],
+      "default": "av"
+    }
+  }
+}
