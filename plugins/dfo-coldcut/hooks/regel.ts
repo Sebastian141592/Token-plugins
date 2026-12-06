@@ -34,7 +34,14 @@ export const FORSTE_TEGN = 40000        // the first message: the brief, or the 
 export const BRIEF_TEGN = 4000          // what the first message keeps at least, whatever the faktor (X1, T16 F6); ANDEL still bounds the whole
 export const SPORSMAL_TEGN = 1500
 export const SVAR_TEGN = 800
+// T33 (0.5.5, T31 K2, K3): of SPORSMAL_TEGN and SVAR_TEGN, the characters kept from the end of a long question and answer; the rest is its start
+export const SPORSMAL_SIST = 500
+export const SVAR_SIST = 300
 export const STI_TOKENS = 1500
+// T33 (0.5.5, T32 M2): the refusals in the permission dialog the head lists at most, and the longest line of one, in characters
+export const AVVIST_MAKS = 10
+export const AVVIST_TEGN = 240
+export const STI_MAKS = 300             // T33 (0.5.5, T32 M1): the longest path the head takes, in characters
 // T27 (0.5.3, T23 #3): the option stubber. A tool result of more than STUB_STOR characters in a finished turn of the tail is kept as its first STUB_FORST and last
 // STUB_SIST characters, with a line of the way back. 8 000 is T23's size; the three are characters.
 export const STUB_STOR = 8000

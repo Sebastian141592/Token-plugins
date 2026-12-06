@@ -2,10 +2,12 @@
 """Searches the part of a session's log that was cut away (dfo-coldcut, T13) and prints the best matching pieces, at most 4 000 tokens.
 
 Usage: python3 oppslag.py <session log> <words ...>
-Reads the one file it is given; stores nothing, sends nothing.
+Reads the one file it is given, and only a session log: a .jsonl file under <config>/projects/, where <config> is CLAUDE_CONFIG_DIR or ~/.claude.
+Stores nothing, sends nothing.
 """
 import json
 import math
+import os
 import sys
 
 MAKS_TEGN = 14000   # 4 000 tokens of 3.5 characters
@@ -74,6 +76,21 @@ def biter(tekst):
         yield ut
 
 
+def tillatt(sti):
+    """T33 4b (T32 M3): None when the file is a session log, a .jsonl file under <config>/projects/ (CLAUDE_CONFIG_DIR, else ~/.claude); else why not.
+    Both are taken with their links resolved, so `..` or a link out of the folder is refused too."""
+    konfig = os.path.expanduser(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join("~", ".claude"))
+    rot = os.path.normcase(os.path.realpath(os.path.join(konfig, "projects")))
+    fil = os.path.normcase(os.path.realpath(sti))
+    try:
+        under = fil != rot and os.path.commonpath([rot, fil]) == rot
+    except ValueError:      # another drive on Windows
+        under = False
+    if under and fil.endswith(".jsonl"):
+        return None
+    return "Reads only a session log: a .jsonl file under the projects folder of Claude Code's config (CLAUDE_CONFIG_DIR or ~/.claude)."
+
+
 def finn(sti, ordene):
     rader = []
     with open(sti, encoding="utf-8", errors="replace") as f:
@@ -109,6 +126,10 @@ def main(arg):
     ordene = " ".join(arg[1:]).split()
     if not ordene:
         print(__doc__, file=sys.stderr)
+        return 2
+    nei = tillatt(arg[0])
+    if nei:
+        print(nei, file=sys.stderr)
         return 2
     try:
         print(finn(arg[0], ordene), end="")

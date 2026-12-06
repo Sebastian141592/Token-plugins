@@ -11,7 +11,7 @@ import { kommando, les_api, plan, type Melding } from './plan'
 import { er_eget, etter_avvist, les_hale, les_hode_valg, les_kald_min, les_slakk, les_stubber, les_varm_min, modus, naer, stopp_grunn, ttl, vurder, vurder_varm, GRENSE_MS, HALE, HODE, MERKE, MIN_TOKENS, SLAKK_MS, UT_MAKS, VARM_MIN, type Modus, type Okt, beskjed, foreldre, SPERRE, SPERRE_GAMMEL } from './regel'
 import { bruk_av, forbruk_rad, hoppet_rad, legg_til, okt_navn, periode_rad, skriv_linje, start_rad, stopp_rad, tall, tom, VEKKES, type Rad, type Ved } from './regnskap'
 
-const VERSJON = '0.5.4'                               // the manifest's (test_versjon.py)
+const VERSJON = '0.5.5'                               // the manifest's (test_versjon.py)
 const TIKK_MS = 30000
 const HVILER = ['completed', 'failed', 'killed', 'idle']
 const SKIP = { skip: 'coldcut: left as it is' }

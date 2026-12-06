@@ -45,6 +45,8 @@ Formerly dfo-svarkutt. The plugin is now `dfo-snip` 0.3.0, which changes only na
 
 0.3.2 adds one option, `read`, off by default. With `read` set to `paa`, a Read result over 16 000 characters is cut, saved and measured like a Bash result (the ledger says `verktoy: "read"`), and `hent` gets the rest. With `av` (the default), Read is never cut, saved or measured, in any mode, so nothing changes from 0.3.1. Only text is cut: a Read result with an image or PDF pages goes on whole. The cut line is unchanged, byte for byte. `DFO_SNIP_READ` decides over the option, as `DFO_SNIP_MCP` does over `mcp`.
 
+0.3.4 changes only the README: the results that are never cut are those the tool marks as errors. An error in the middle of a result that is not marked as one can be cut; the cut line says where, and how to get it (a review found the old words too broad). The code is that of 0.3.3.
+
 Snip (was `dfo-varmspar`) cuts very large tool results while Claude works. Both of its parts are off or in shadow until they are switched on.
 
 It needs Claude Code 2.1.330 or newer (`engines` in `plugin.json`). On an engine without `$.process.hookEnv` and `$.session.info` it is off whole, `parallell` too, and touches nothing. Before the first `session.start` of a process it does nothing.

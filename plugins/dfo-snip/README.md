@@ -6,7 +6,7 @@ While Claude works, Snip cuts the middle out of very large tool results. Claude 
 
 A tool result goes into the conversation and is sent again with every later message. Snip keeps a large Bash result out of that: when a Bash result is over 16 000 characters, Claude gets the first 10 000 and the last 4 000 characters, and one line in between that says how to get the rest. The whole result is saved in a file on your machine for 7 days, and Claude fetches any part of it with the tool `hent` (fetch) when it needs it, without a permission prompt.
 
-**It helps** in sessions where commands print a lot (build logs, test runs, big listings). **It does not help** when results are small. Errors, images, results in subagents and tools other than Bash are never cut (MCP and Read results only if you switch them on, see the options).
+**It helps** in sessions where commands print a lot (build logs, test runs, big listings). **It does not help** when results are small. Results the tool marks as errors, images, results in subagents and tools other than Bash are never cut (an error in the middle of a result that is not marked as one can be cut; the cut line says where, and how to get it) (MCP and Read results only if you switch them on, see the options).
 
 ## Install
 

@@ -25,8 +25,8 @@ Restart Claude Code afterwards. Run the commands in a terminal. The plugins then
 
 | Plugin | What it does | Measures only until you set | Switched on with |
 |---|---|---|---|
-| [Coldcut](plugins/dfo-coldcut) 0.5.4 | After an idle pause, shortens a long conversation before your next message | `modus` = `skygge` (shadow: measure only) | `modus` = `kutt` (cut) |
-| [Snip](plugins/dfo-snip) 0.3.3 | Cuts the middle out of very large tool results and lets Claude fetch it when needed | `tak` = `skygge` | `tak` = `paa` (on) |
+| [Coldcut](plugins/dfo-coldcut) 0.5.5 | After an idle pause, shortens a long conversation before your next message | `modus` = `skygge` (shadow: measure only) | `modus` = `kutt` (cut) |
+| [Snip](plugins/dfo-snip) 0.3.4 | Cuts the middle out of very large tool results and lets Claude fetch it when needed | `tak` = `skygge` | `tak` = `paa` (on) |
 | [Toolshed](plugins/dfo-toolshed) 0.2.3 | Keeps seldom-used MCP tools out of every request | `modus` = `skygge` | `modus` = `paa` |
 
 The values are Norwegian words: `av` is off, `skygge` is shadow (measure only, change nothing), `paa` is on and `kutt` is cut. Each plugin's README lists every option.
@@ -75,7 +75,7 @@ This also removes the plugin's data folder (see below). Add `--keep-data` to kee
 Everything stays on your machine, in each plugin's data folder under your Claude config folder (`plugins/data/`, by default `~/.claude/plugins/data/`). Nothing is stored inside your projects.
 
 - **Coldcut** keeps a ledger of numbers and fixed words (token counts, times, the reason for a decision), never message text, names or paths. You can keep one project from ever being cut by putting an empty file named `.dfo-coldcut-av` in its folder.
-- **Snip** keeps a ledger of numbers, and the whole cut-out results (in `svar/`), with whatever they contain. They are emptied after 7 days. To delete them earlier, move that folder to the trash.
+- **Snip** keeps a ledger of numbers, and the whole cut-out results (in `svar/`), with whatever they contain. They are emptied the first time Snip starts once they are 7 days old, so not while Snip is off. To delete them earlier, move that folder to the trash.
 - **Toolshed** keeps a small ledger of numbers and fixed words, never a tool's name.
 
 ## Troubleshooting

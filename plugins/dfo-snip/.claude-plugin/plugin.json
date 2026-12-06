@@ -1,7 +1,7 @@
 {
   "name": "dfo-snip",
   "displayName": "Snip",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "engines": {
     "claude-code": ">=2.1.330"
   },
