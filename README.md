@@ -1,45 +1,99 @@
 # Coldcut, Snip and Toolshed
 
-Three plugins for Claude Code that keep long sessions from carrying more than they need to. All three run on your machine: they make no model calls and contain no network code, and they write only small files in their own data folder (see "What is stored, and where").
+Three small plugins for Claude Code that keep long sessions from carrying more than they need to. They run on your machine, make no model calls and contain no network code.
 
-| Plugin | Version | What it does | Default | To switch it on |
-|---|---|---|---|---|
-| [Coldcut](plugins/dfo-coldcut) | 0.5.3 | Shortens a long conversation after an idle pause | measures only (`modus` = `skygge`) | set `modus` to `kutt` |
-| [Snip](plugins/dfo-snip) | 0.3.2 | Cuts the middle out of very large tool results | measures only (`tak` = `skygge`) | set `tak` to `paa` |
-| [Toolshed](plugins/dfo-toolshed) | 0.2.2 | Keeps seldom-used MCP tools out of every request | counts only (`modus` = `skygge`) | set `modus` to `paa` |
+## Quick start
+
+Add the marketplace and install all three (they only **measure** until you switch them on, see below):
+
+```
+claude plugin marketplace add Sebastian141592/Token-plugins
+for p in dfo-coldcut dfo-snip dfo-toolshed; do claude plugin install "$p@dfo-plugins"; done
+```
+
+To install them **switched on** instead:
+
+```
+claude plugin install dfo-coldcut@dfo-plugins --config modus=kutt
+claude plugin install dfo-snip@dfo-plugins --config tak=paa
+claude plugin install dfo-toolshed@dfo-plugins --config modus=paa
+```
+
+Restart Claude Code afterwards. Run the commands in a terminal. The plugins then work both in Claude Code in the terminal and in the Code tab of the Claude app, because both use the same `~/.claude` folder.
+
+**Requirements:** Claude Code 2.1.330 or newer. Check with `claude --version`, and run `claude update` if it is older (an older version refuses the install and tells you to run `claude update`).
+
+| Plugin | What it does | Measures only until you set | Switched on with |
+|---|---|---|---|
+| [Coldcut](plugins/dfo-coldcut) 0.5.4 | After an idle pause, shortens a long conversation before your next message | `modus` = `skygge` (shadow: measure only) | `modus` = `kutt` (cut) |
+| [Snip](plugins/dfo-snip) 0.3.3 | Cuts the middle out of very large tool results and lets Claude fetch it when needed | `tak` = `skygge` | `tak` = `paa` (on) |
+| [Toolshed](plugins/dfo-toolshed) 0.2.3 | Keeps seldom-used MCP tools out of every request | `modus` = `skygge` | `modus` = `paa` |
+
+The values are Norwegian words: `av` is off, `skygge` is shadow (measure only, change nothing), `paa` is on and `kutt` is cut. Each plugin's README lists every option.
 
 ## What each one does
 
-**Coldcut.** When a session has sat idle until its prompt cache has expired, the whole conversation is written to the cache again at the next message. Coldcut uses that moment to shorten the conversation: it keeps a short head and the newest messages word for word, and the rest stays in the transcript file, where it can be searched again. It does this locally, without a model call, only when everything it needs is known for certain, and at most once per pause. A second, optional cut for a session that grows large while it is in use (`varm`) is off by default.
+**Coldcut.** When a session has sat idle until its prompt cache has expired, the whole conversation is written to the cache again at the next message. Coldcut uses that moment to shorten it: it keeps a short head and the newest messages word for word, and the rest stays in the transcript file, where it can be searched. It works locally, without a model call, only when everything it needs is known, and at most once per pause.
 
-**Snip.** While Claude works, a Bash result of more than 16 000 characters is cut to its first 10 000 and last 4 000 characters. The whole result is kept in a file on your machine for 7 days, and Claude gets the middle back, when it needs it, with the tool `hent`. MCP results and Read results are cut only if you switch on the options `mcp` and `read`.
+**Snip.** A Bash result of more than 16 000 characters is cut to its first 10 000 and last 4 000 characters. The whole result is kept in a file on your machine for 7 days, and Claude gets the middle back with the tool `hent` (fetch) when it needs it.
 
-**Toolshed.** Some MCP tools are sent with every request but seldom used. Toolshed moves them behind ToolSearch, so their descriptions stay out of the prompt until Claude asks for one. All tools still work. By default it moves the browser, visualize and artifacts tools and the docs connector; the option `liste` changes the list. Restart Claude Code for a change to apply.
+**Toolshed.** Some MCP tools are sent with every request but seldom used. Toolshed moves them behind ToolSearch, so their descriptions stay out of the request until Claude asks for one. All tools still work.
 
-## The default: measure first
+## Change an option later
 
-Installed as they are, the plugins change nothing. In `skygge` ("shadow") mode each plugin only writes down what it would have done, so you can see that before you switch anything on. The values of an option are `av` (off), `skygge` (measure only), and `paa` or `kutt` (on). Each plugin's own README has the full list of options and what they do.
+`claude plugin configure dfo-coldcut@dfo-plugins` lists a plugin's options and shows which are unset. To save a value:
 
-## Install
+```
+echo '{"modus":"kutt"}' | claude plugin configure dfo-coldcut@dfo-plugins --values-stdin
+```
 
-Needs Claude Code 2.1.330 or newer.
+Restart Claude Code for a change to apply.
 
-    claude plugin marketplace add Sebastian141592/Token-plugins
-    claude plugin install dfo-coldcut@dfo-plugins
-    claude plugin install dfo-snip@dfo-plugins
-    claude plugin install dfo-toolshed@dfo-plugins
+## Update
 
-To switch a plugin on, or to change any other option, use `claude plugin configure <plugin>@dfo-plugins` (it lists the options and shows which are unset), or set them when installing, for example `claude plugin install dfo-snip@dfo-plugins --config tak=paa`. Restart Claude Code for a change to apply.
+```
+claude plugin marketplace update dfo-plugins
+claude plugin update dfo-coldcut@dfo-plugins
+claude plugin update dfo-snip@dfo-plugins
+claude plugin update dfo-toolshed@dfo-plugins
+```
+
+Restart Claude Code to apply the update. Your options are kept.
+
+## Uninstall
+
+```
+claude plugin uninstall dfo-coldcut@dfo-plugins
+claude plugin uninstall dfo-snip@dfo-plugins
+claude plugin uninstall dfo-toolshed@dfo-plugins
+```
+
+This also removes the plugin's data folder (see below). Add `--keep-data` to keep it.
 
 ## What is stored, and where
 
-Everything stays on your machine, in each plugin's own data folder under your Claude config folder (`plugins/data/`, by default `~/.claude/plugins/data/`). Nothing is stored inside your projects.
+Everything stays on your machine, in each plugin's data folder under your Claude config folder (`plugins/data/`, by default `~/.claude/plugins/data/`). Nothing is stored inside your projects.
 
-- **Coldcut** keeps a ledger of numbers and fixed words (token counts, times, the reason for a decision), never message text, names or paths. In `kutt` mode it also asks Claude Code to compact the conversation, and it can show a one-line note after a cut. You can keep one project from ever being cut by putting an empty file named `.dfo-coldcut-av` in its folder.
-- **Snip** keeps a ledger of numbers, and the whole cut-out results themselves (`svar/`), with whatever they contain. They are emptied after 7 days. To delete them earlier, move that folder to the trash.
+- **Coldcut** keeps a ledger of numbers and fixed words (token counts, times, the reason for a decision), never message text, names or paths. You can keep one project from ever being cut by putting an empty file named `.dfo-coldcut-av` in its folder.
+- **Snip** keeps a ledger of numbers, and the whole cut-out results (in `svar/`), with whatever they contain. They are emptied after 7 days. To delete them earlier, move that folder to the trash.
 - **Toolshed** keeps a small ledger of numbers and fixed words, never a tool's name.
 
-Setting a plugin's mode to `av` turns it off, and removing it stops it.
+## Troubleshooting
+
+- **"Run `claude update`" when installing.** Your Claude Code is older than 2.1.330. Run `claude update`, then install again.
+- **Nothing seems to happen.** Installed as they are, the plugins only measure. Switch them on (see Quick start), then restart Claude Code. `claude plugin configure <name>@dfo-plugins` shows what is set.
+- **An update does not change the version.** Run `claude plugin marketplace update dfo-plugins` first, then `claude plugin update <name>@dfo-plugins`, then restart. `claude plugin list` shows the installed versions.
+- **A plugin does not seem to run.** Check that it is enabled in `claude plugin list`, or run `claude plugin enable <name>@dfo-plugins`.
+
+## Numbers
+
+Lab figures only, from synthetic sessions, not from real use:
+
+- Coldcut: the first request after a resume went from 165 861 to 23 038 tokens (Haiku).
+- Snip: a synthetic Bash result of 28 000 characters left about 14 500 characters in the conversation.
+- Toolshed: 10 synthetic tools moved behind ToolSearch took the first request from 10 140 to 9 064 tokens.
+
+How much each saves in real use, and whether it changes the quality of Claude's answers, has not been measured.
 
 ## License
 

@@ -2,351 +2,77 @@
 
 When a session has sat idle and its cache has expired, Coldcut shortens the conversation before the next message, so it costs less to continue. Runs on your machine without a model call, and cut parts can be looked up again.
 
-Formerly dfo-kaldkutt. The plugin is now `dfo-coldcut` 0.5.0 (T22), which changes only names and texts: the plugin, its texts, its block file and its variables. What it does is unchanged. So that a session begun before the change goes on as before, it still reads the old names too: the variables `DFO_KALDKUTT`, `DFO_VARM` and `DFO_VARM_MIN` (when the new one is not set; the new one wins when both are), the block file `.dfo-kaldkutt-av`, a head that begins `[dfo-kaldkutt 1`, a `/compact` row that holds `dfo-kaldkutt:`, and Svarkutt's cut line `[svarkutt: ...` and its tool `mcp__dfo-svarkutt__hent` (Snip's, before 0.3.0). `oppslag.py` leaves both kinds of head out of the search.
+## What it does, and when it helps
 
-0.5.1 (T24) adds the option `slakk` (and `DFO_COLDCUT_SLAKK` for the lab), the minutes after the cache has expired before the cold cut (see «The slack» below), and a contract test that holds Snip's cut line and the name of `hent`, old and new. Left unset, `slakk` is 5. It also fixes four findings of T24 (Plugin 33): the ledger goes on in a new file before the engine's 4 MiB bound (KC-1), a warm cut's head no longer says there was a long pause (KC-2), a result the old Svarkutt cut no longer sends the model to its tool, which the move took away (KC-3), and `oppslag.py` leaves out only its own lookups (KC-4).
+Claude Code sends the whole conversation with every message and keeps it in a prompt cache. If you leave a long session alone for a while, the cache expires, and your next message writes the whole conversation to the cache again, at full price. Coldcut uses that moment to shorten the conversation first:
 
-0.5.2 (T24) makes a compaction whose text begins with the old mark `dfo-kaldkutt:` count as the mod's own as well, so one sent by a 0.4.7 process just before the plugin was swapped is skipped, as 0.4.7 skipped it, and never goes to the engine (Kritiker 1's note; 0.5.0 and 0.5.1 knew only the new mark).
+- it keeps a short **head** (what was asked and answered at the start) and the newest messages (the **tail**) word for word
+- the rest stays in the session's transcript file, and the shortened conversation tells Claude how to look it up (`oppslag.py`)
+- it does this only when it is sure of what it needs, and at most once per quiet period
 
-0.5.3 (T27, Plugin 39, built without a lab) takes the grips of T26 that need no lab run, and makes the ones that could change the answers options that are **off, or at today's value, by default**. **The only change in default behaviour is the first:** after a warm cut that was turned away (`avvist`) the next end of a turn over the floor tries again (see «A second cut needs new growth»). Everything else is a new row or an option:
-- `varm_stoppet`: a row when a warm cut that was due is stopped (see «The rows»). It only writes; it changes nothing the mod does.
-- `hale` (10 000–40 000, default 40 000) and `hode` (3 000–12 000, default 12 000): how much a cut keeps. The defaults are `HALE` and `HODE` of 0.5.2.
-- `kald_min` (100 000–160 000, default 160 000): the smallest context a cold cut is made at. The rule is Kaldkutt 0.4.8's (`MIN_TOKENS` 100 000), as an option.
-- `stubber` (`av` by default, or `paa`): large tool results in the tail become stubs with the way back (see «Stubs in the tail»).
-Whether less tail, less head, a lower `kald_min` or stubs change the quality of the answers is **not measured** (ANTATT until a lab has run). `hooks/likhet.test.ts` still shows that `varm` at `av` gives the same behaviour byte for byte as without a warm cut, and without the four options a cut is the cut of 0.5.2 (`hooks/t27.test.ts`: the same plan).
-
-When a session has been quiet so long that its prompt cache has expired, the whole conversation is written to the cache again at the next message. Right then it costs nothing extra to make the conversation shorter. This mod does that locally, without a model call. When a large, idle session turns cold, it runs `/compact` itself and answers the compaction with a short verbatim head and the engine's own newest messages. It cuts only when everything is known for certain, and at most once per quiet period. In `skygge` (the default) it never cuts, but writes to a ledger what it would have kept. With that ledger alone, the saving can be priced against all the use the mod sees.
-
-| Modus | What it does |
-|---|---|
-| `skygge` (default) | never cuts, also when `varm` is `kutt` (0.4.4, T19 R1-1); writes the ledger lines below, with what it would have kept |
-| `kutt` | cuts |
-| `av` | nothing; reads and writes nothing |
-
-**Engine (0.4.2, X4):** Claude Code 2.1.330 or newer; `plugin.json` says so in `engines` (`>=2.1.330`), which the engine honours from 2.1.323. An older engine (2.1.325 in a terminal, T16 F7) has neither `process.hookEnv` nor `session.info`, so a cut would leave no ledger line and no lookup line. When either of the two fails at the start of a session, the mod stays `av` for that process.
-
-`DFO_COLDCUT` overrides the option. The warm cut, for a session that grows large while it is in use, has its own switch, `varm`, and is `av` by default (see below). The mod never stores message text, names or paths. `oppslag.py` reads only the log it is given and stores nothing.
+**It helps** when you leave long sessions idle and come back to them. **It does not help** with short sessions (by default no cold cut is made below 160 000 tokens of context), with sessions you work in without a pause (the cache never expires; only the optional warm cut applies), or while a subagent or background task is running (it waits).
 
 ## Install
 
-Needs Claude Code 2.1.330 or newer.
+Needs Claude Code 2.1.330 or newer (`claude --version`; `claude update` if it is older).
 
-    claude plugin marketplace add Sebastian141592/Token-plugins
-    claude plugin install dfo-coldcut@dfo-plugins
+```
+claude plugin marketplace add Sebastian141592/Token-plugins
+claude plugin install dfo-coldcut@dfo-plugins
+```
 
-Left as it is, Coldcut only measures: `modus` is `skygge`, so it never cuts. To let it cut, set `modus` to `kutt`. The options are set with `claude plugin configure dfo-coldcut@dfo-plugins`, which lists them and shows which are unset, or when installing, for example `claude plugin install dfo-coldcut@dfo-plugins --config modus=kutt`. Restart Claude Code for a change to apply.
+## Turn it on
 
-## The rules
+Installed as it is, Coldcut only **measures**: `modus` is `skygge` (shadow), so it never cuts. To let it cut, set `modus` to `kutt` (cut), either when installing:
 
-**When.** A session is cut when all of these hold:
+```
+claude plugin install dfo-coldcut@dfo-plugins --config modus=kutt
+```
 
-- it is idle, with no turn running
-- the cache lifetime plus the slack has passed since its last turn: 5 minutes (`SLAKK_MS`) by default, or what the option `slakk` says (0.5.1, see below)
-- the context is at least `MIN_TOKENS`
-- no subagent is running or waiting
-- no fresh background task is running
-- the mod has not tried yet in this quiet period
+or later (`claude plugin configure dfo-coldcut@dfo-plugins` alone lists the options and shows which are unset):
 
-**The slack (0.5.1, T24, T23 forslag 1).** The option `slakk` sets how many minutes a session must sit idle after its cache has expired before the cold cut: a whole number from 1 to 10. Anything else, or nothing, gives 5, as before 0.5.1.
-- Fewer minutes cut more of the long pauses: an owner who comes back in the slack finds the cache gone and the whole conversation written again, uncut.
-- The time counts from the newest row of the transcript, written after the request that last renewed the cache, so the cache ends at that time at the earliest (ANTATT: the clock against the API's is not measured). A session the engine says still has its cache (`prompt_cache_likely_expired: false`) is not cut whatever the slack.
-- It holds for every cold cut and every line that tells of one: the timer, the start of a resumed or cleared conversation, a prompt that wakes a session due for a cut (`for_sent`), and the `hoppet` line. The warm cut has no slack; it comes at the end of a turn.
-- A `slakk` that is not a number never reaches the mod, as with `varm_min` below: the engine refuses the whole module, and Coldcut then does nothing (MÅLT with 2.1.334: «options do not fit plugin.json userConfig: Kaldt kutt: slakk must be a number»). Give a whole number.
-- `DFO_COLDCUT_SLAKK` comes before `slakk`, for the lab, which runs with `--setting-sources ""`, so the option does not reach it. It must be digits only, from 1 to 10, read as it is, with no spaces. Anything else (`0`, `11`, `abc`, empty) is passed over, and `slakk` or 5 holds. Unlike `DFO_COLDCUT_VARM_MIN` it is held to the option's range, so it never brings a cut before the cache has expired. It has no old name.
+```
+echo '{"modus":"kutt"}' | claude plugin configure dfo-coldcut@dfo-plugins --values-stdin
+```
 
-A compaction the mod did not start always goes on unchanged. One exception, in `skygge` and `kutt`: a `/compact` whose text begins with `dfo-coldcut:` is taken as the mod's own, and when the mod did not just start it, it is skipped and the conversation stays as it is. In `av` every compaction goes on unchanged, that one too (0.4.4, T19 R1-2). The mod skips its own compaction, and never hands it to the engine, when anything has changed since it fired or anything failed.
+Restart Claude Code for a change to apply.
 
-**What is kept.** The mod keeps two parts. Both are estimated at characters / 3.5 and calibrated against the context the engine reports, so they hold less rather than more. What is kept may be at most `ANDEL` (60 %) of the context.
+## Options
 
-- **A head** of at most `HODE` real tokens, made of:
-  - the first message, cut to fit the head when it is long, but never below `BRIEF_TEGN` (4 000 characters); a part left out is marked where it was (0.4.6, T19 K5-4: the README said "word for word", the code has always cut it to the budget)
-  - the questions and last answers of the turns that were cut, newest first until the budget is used; a question is cut to 1 500 characters (`SPORSMAL_TEGN`) and an answer to 800 (`SVAR_TEGN`)
-  - when the tail starts inside a turn, that turn always, marked as not answered yet, and the first message gets its room only after it. A long first message used to take the room, so the question the tail goes on with was in neither part, and the first message was marked as the open one (0.4.6, T19 K5-1). The paths give way to that turn; if it still does not fit, there is no head, and the plan says `uten_hode`. The same holds for the head of an earlier cut
-  - the file paths that were used, and the path of each result `dfo-snip` cut (from its cut line or a `hent` call), with the words `get it with mcp__dfo-snip__hent`, so `hent` still finds the middle after the cut (0.4.4, T19 R4-2)
-  - a result the old `dfo-svarkutt` cut keeps its path, with the words that its cut-out part is no longer kept and that the command can be run again, and no tool: the move to Snip took Svarkutt and its saved results away (0.5.1, T24 KC-3)
-  - the command for searching the rest of the session log (`oppslag.py`). Its search leaves out the mod's heads and its own lookups: a Bash call `python3 '<root>/oppslag.py' '<log>' …`, as the head writes it. Any other call that names `oppslag.py`, a Read of such a file say, is searched (0.5.1, T24 KC-4)
-- **A tail** of about `HALE` real tokens: the newest messages, verbatim. Rows without tool results are the engine's own. Rows with tool results are rebuilt from what the model read. Otherwise the engine would hang them under the call from before the cut, and `--resume` would read the whole uncut conversation.
-  - A ToolSearch answer (`tool_reference` blocks, which load deferred tools) is rebuilt as the names of the tools it loaded, one a line, so a tail that uses such a tool keeps the row that loaded it (0.4.4, T19 R4-1). Before, the tail started after that row and was only a few rows long. Whether the engine keeps those tools' schemas loaded after the mod's compaction, as it does after its own, is **not measured (ANTATT)**. An answer with anything else that is not text (an image), in the answer or beside it in the same message, still cannot be rebuilt; then the plan says `uten_start` (0.4.5, T19 R1-13: 0.4.4 threw there).
-
-**What the last turn is known from** (`kilde` on the line):
-
-- `minne`: a turn this process saw itself.
-- `motor` and `logg`: a process that has seen no turn of the conversation (after a restart, a resume or a clear) uses two sources.
-  - **The engine (`motor`), first.** At `SessionStart` with `resume` or `fork` it gives `seconds_since_last_response`, `context_tokens` and `prompt_cache_likely_expired`. The mod keeps these whatever its mode, because at a process start they come before it has read its mode.
-  - **The end of the transcript (`logg`), second.** It gives:
-    - when the newest row of the main conversation was written. A prompt or tool answer after the last answer counts, so the pause is never counted longer than it was.
-    - the input side of the last answer the API counted
-    - the lifetime of the newest cache write
-
-When both sources are there, their counts must agree within `AVVIK` (5 % of the larger). The later time counts, and the engine's count is used. 0.4.2 (X6, T16 F2): the engine's `context_tokens` holds the last answer's input and output, so it is held against the transcript's input and output of that answer, not its input alone; a long last answer no longer makes the two disagree. The engine's count later (`session.usage`) holds the input side only, so that is what it is held against. The lifetime is the transcript's, or `TTL_UKJENT` (one hour) when it is not known.
-
-**Reading the transcript** (0.4.1, T13f-B3) costs less, with the same answer as 0.4.0:
-
-- The mod reads the last `LOGG_FORST` (256 KiB) first. It reads the last `LOGG_BYTES` (4 MiB) only when the answer is not settled in those 256 KiB.
-- An answer is settled when the read from the end stops at a row it has read: a cache write with its lifetime, a compaction, or a row without a time. Rows before that row cannot change the answer.
-- Each read also reads the byte before it, in a call of its own (the engine reads 4 MiB at most a call), so a line that begins exactly where the read begins is kept whole (0.4.4, T19 R1-11). Before, it was always dropped, which at the edge of `LOGG_BYTES` could make a known answer unknown.
-- When the engine's fields put the context below `MIN_TOKENS`, the transcript is not read at all. No count from it could make the session large enough to cut.
-
-The transcript's format is not part of the mod API and not documented. It is **assumed stable (ANTATT)**, based on transcripts of 2.1.330. The format covers rows with `type`, `timestamp`, `isSidechain`, `message.usage` with `cache_creation`, and `system`/`compact_boundary`.
-
-**Nothing is known, and nothing is cut, when:**
-
-- neither source is there, or the transcript cannot be read
-- the two counts differ by more than `AVVIK`
-- the engine says the cache still lives while the rule says the session is cold
-- a row of the conversation has no time, or a compaction came after the last answer, also when the engine gives its fields: their count is the one before the compaction (0.4.4, T19 R1-5)
-- the engine already counts another context than the one read: its count now is more than `AVVIK` from the count the last turn is known by. Until B1-feil (2026-12-04) it had to be equal to the token, and right after a resume the engine counts a little differently from what `SessionStart` said, so 0.4.0 never cut after a restart. With the engine's fields alone (no transcript), their count holds the last answer's output too, so the engine's count now may also be up to `UT_MAKS` (64 000, ANTATT: the most output one answer has in the app) below it (0.4.4, T19 R1-4). Before, such a session was never cut.
-- a prompt or a turn came while the transcript was read
-
-**When the cut comes.**
-- **At the start.** In the hook of the start (`session.start`, and `SessionStart` for a resume or clear in the same process), the mod decides before the hook returns. The types say the first `session.start` is awaited before the first prompt. That the engine holds the prompt until then is not measured yet. The hook waits at most `GRENSE_MS` (5 s), since the cut is local work. Then the start goes on:
-  - A cut not sent by then is given up, and the timer decides at its next tick.
-  - A cut already sent goes on. Its line is `sluppet` with `grunn: tidsgrense` until the cut's answer replaces it: `kuttet` if the answer came before any prompt, otherwise `avvist`.
-- **On the timer.** Every 30 s the timer cuts a session that has become cold since.
-- **At a prompt.** The engine refuses a compaction from `prompt.submit` (MÅLT in the test kit). A prompt that wakes a session that was due for a cut goes on uncut, and its line is `sluppet` with `grunn: for_sent`. The prompt waits for that line `GRENSE_MS` (5 s) at most; a plan not made by then is left out of the line (`beholdt` is `null`). While the line is made the timer does not decide, so the quiet period gets one line (0.4.4, T19 R1-7, R1-8), and that holds until the line is written, also after the prompt has gone on (0.4.5, T19 R1-15). The line is written also when the turn has begun before it is done: it is decided from the session as it was when the prompt came (0.4.5, T19 R1-14). When the woken turn has ended before the line is done, nothing is written: no line, and neither the quiet period's state nor what the next answer is matched with. The turn's usage has already gone, and what is left is a new quiet period, which then gets its own line and its own cut (0.4.6, T19 K5-2; before, the late line marked the new period tried, so its cut never came, and its numbers went with a later turn). The same holds when another conversation begins or somebody else compacts it before the line is done, so the line takes neither the next turn's numbers nor its first answer (0.4.7, T19 R7-1). In a project kept uncut the prompt's line is `ikke_kuttet` with `grunn` `sperret` (or `sperre_ukjent`), as the timer's would be (0.4.6, T19 K5-5). Before, the prompt waited for the plan without a limit, and a tick in that time could cut and write a second line.
-
-**A plan that fails** (an error while the messages are read or the plan is made) is tried once a quiet period: the start's line is `ikke_kuttet` with `grunn: feil`, and the timer does not try again until the next turn (0.4.5, T19 R1-13).
-
-**Background tasks.**
-- At the end of a turn the engine lists the background work in flight, but not when each task started. The mod remembers when it first saw each task id. A task stands in the way until `BAKGRUNN_MS` (1 hour) after that.
-- A list that is missing (an interrupted turn) or could not be noted blocks the cut.
-- A task that has left the list is forgotten. After `/clear` or a resume every task is new to the mod: a task it knew is counted from the resume or the clear, so it stands in the way until 1 hour after that (0.4.4, T19 R1-3; before, it stood until the next turn).
-- One id listed twice is one task (0.4.4, T19 R1-9).
-- A process that has started no turn of its own has no background task of its own.
-- A running or waiting subagent blocks however long it has run.
-
-**Limits.**
-- After the hooks module is loaded again, the mod knows no background task, since it notes them at the end of a turn and has seen none since. Until the next turn ends, a cold session can then be cut while a fresh background task, started before the reload, still runs (T19 K5-3, **ANTATT**: found by reading the code, not measured against the engine; not changed in 0.4.6).
-
-## The warm cut (M1, 0.4.1)
-
-A session that grows large while it is in use is cut at the end of a turn, before the next prompt, the same way a cold one is cut after a pause. It has its own switch, and is `av` by default.
-
-Its head says the older part was cut away "when it grew large", where a cold cut's says "after a long pause" (0.5.1, T24 KC-2: before, a warm head told the model of a pause that never was). The two sentences are equally long, so a warm cut keeps the same numbers, and the next cut reads either head back.
-
-| `varm` | What it does |
-|---|---|
-| `av` (default) | nothing; coldcut behaves byte for byte as without it (`hooks/likhet.test.ts`) |
-| `skygge` | never cuts; writes `ville_varmkuttet` |
-| `kutt` | cuts, when `modus` is `kutt`; with `modus` at `skygge` it writes `ville_varmkuttet`, as `skygge` does (0.4.4, T19 R1-1) |
-
-**Switches.**
-- `DFO_COLDCUT_VARM` (`av`, `skygge` or `kutt`) overrides the option `varm`, the same way `DFO_COLDCUT` overrides `modus`.
-- With `modus` at `av` the mod does nothing, the warm cut included. So the warm cut needs `modus` (or `DFO_COLDCUT`) at `skygge` or `kutt`.
-- The option `varm_min` (0.4.3, T18 A) sets the floor in tokens: a whole number from 100 000 to 2 000 000. Anything else, or nothing, gives `VARM_MIN` (300 000). 0.4.2's floor was 400 000, which the app never reaches: its window is 400 000 tokens and it compacts by itself at about 368 000. A `varm_min` that is not a number never reaches the mod, because the engine does not load the module then (MÅLT, 2.1.334).
-- A `varm_min` that is not a number (text, for example) never reaches the mod: the engine checks the options against `plugin.json` before the module loads, and refuses the whole module (MÅLT with 2.1.334: «options do not fit plugin.json userConfig: … must be a number»). Coldcut then does nothing, the cold cut included. The mod cannot catch this; give a whole number (T19 K-e).
-- `DFO_COLDCUT_VARM_MIN` comes before `varm_min`, for the lab. It must be digits only and above 0, and it is read as it is, with no spaces. It is not held to the option's range. Anything else, or nothing, leaves `varm_min`.
-- The warm cut's floor is this number, not `MIN_TOKENS`.
-- The lab runs with `--setting-sources ""`, so the option does not reach it. Use `DFO_COLDCUT`, `DFO_COLDCUT_VARM`, `DFO_COLDCUT_VARM_MIN` and `DFO_COLDCUT_SLAKK` (0.5.1, see «The slack») there.
-- 0.5.0 (T22): each of the three is read by its old name (`DFO_KALDKUTT`, `DFO_VARM`, `DFO_VARM_MIN`) when the new one is not set. The new one wins when both are set.
-
-**When.** At the end of a turn of the main conversation (`turn.complete` without `agentId`), when all of these hold:
-- the turn ended with an answer (`reason: answer`), not an interruption, an error or a refusal, so none of its tool calls is left in flight
-- the context is at least the floor, or, after a try, the higher limit below
-- no subagent is running or waiting
-- the background list is known, and no task on it is fresh
-- the timer is not deciding
-
-No pause is needed, and the pause's one try is not used. A cold cut later in the same session comes as before.
-
-**Why there.** The engine refuses a compaction from `prompt.submit` and from `classic.Stop`, and accepts one from `turn.complete` (MÅLT in the test kit, the M1 probe). The end of the turn waits at most `GRENSE_MS` (5 s) for the cut, which is local work with no model call. A cut that answers later still gets its line.
-
-**Large answers at the end of the turn (T19 K-b, kept on purpose).** When the last turn ends with answers larger than the tail (`HALE`, 40 000 tokens), for example several large Read answers in one message, the tail cannot start inside the turn without parting a call from its answer, and no prompt comes after them. The plan then says `uten_start`, nothing is cut, and the line is `sluppet` with `grunn: uten_start` (MÅLT in T18 E). The other choice would be a tail that leaves out the answers the model is working on. The next try comes after new growth, as below.
-
-**A second cut needs new growth.**
-- After a try, the next one comes when the context reaches `floor + foer - beholdt`. That is the context the cut leaves, grown past the floor again.
-- After a cut that landed, the engine's compaction (`SessionStart` with `compact`) starts the count again at the floor. Every other `SessionStart` does the same.
-- In `skygge` nothing is cut, so the next line comes when the real context reaches `floor + foer - beholdt`.
-- A plan that cannot cut sets the limit to `floor + foer`.
-- **0.5.3 (T27): after an `avvist` the limit stays at the floor.** What `avvist` is: the mod sent its own `/compact`, and its `session.compact` hook did not hand a cut back. Either a prompt or a turn came while the cut was on its way, the engine's rows had one without a handle, the count or the plan was no longer as it was when the mod fired, or the command failed. 0.5.2 lifted the limit to `floor + foer - beholdt` before the cut was tried, "as if it had cut", and only a cut that landed took it back to the floor. So an `avvist` cut left the high limit, which can lie past the app's own compaction at about 368 000, and then no warm cut comes again in that session (T26 3a). Now the limit stays at the floor after an `avvist`, so the next end of a turn over it tries again, up to 3 times (`VARM_NYE_FORSOK`) per step of growth. After the third new try that is also `avvist`, the old rule holds (the limit is lifted to `floor + foer - beholdt`) and that is a new step of growth, with 3 new tries of its own. A cut that lands, a plan that cannot cut (`sluppet`), and every other `SessionStart` start the count again. A project kept uncut and `skygge` have no cut to try again, and are as before. The cap is T27's choice (the brief said at most 3); ANTATT that 3 is enough.
-
-**Rows.**
-- 0.5.3: `varm_stoppet` when a warm cut that was due is stopped (below).
-- `skygge`: `{ t, hendelse: 'ville_varmkuttet', foer, beholdt }`, numbers only.
-- `kutt`: `kuttet`, `avvist` or `sluppet`, with `ved: 'varm'` and the fields of a quiet period's line.
-  - `stille_ms` is 0.
-  - `lest` and `skrevet` are filled in by the next turn, as before.
-  - No `vekket` line follows a warm cut.
-- A prompt that comes while the cut is planned stops it, and no line is written. One that comes while the cut is under way makes it `avvist`.
-
-**In the formula.** A warm `kuttet`, `avvist` or `sluppet` line stops the count of `N`, like any line of a quiet period, because the context changed. A `ville_varmkuttet` line does not, because the context did not change. Pricing the warm cut itself is the lab's work (T14).
-
-## The options of 0.5.3 (T27)
-
-All four are options in `plugin.json`, as `slakk` is. A value that is not a whole number in range, or nothing, is the default. A value of the wrong type (text for a number) never reaches the mod: the engine refuses the whole module (MÅLT with 2.1.334 for `slakk` and `varm_min`, see above). There are no environment variables for them; the lab, which runs with `--setting-sources ""`, cannot set them until it has one (not built; the brief did not ask for it).
-
-| Option | Default | Legal values | What it does |
-|---|---|---|---|
-| `hale` | 40 000 | whole tokens, 10 000 to 40 000 | the verbatim tail of a cut, in real tokens, for the cold and the warm cut. `ANDEL` (60 %) still bounds what is kept |
-| `hode` | 12 000 | whole tokens, 3 000 to 12 000 | the head of a cut, in real tokens, for both. The first message still keeps `BRIEF_TEGN` at least; with a small head the plan may say `uten_hode` more often, and then nothing is cut |
-| `kald_min` | 160 000 | whole tokens, 100 000 to 160 000 | the smallest context a cold cut is made at: the timer, the start of a resumed conversation, a prompt that wakes a session due for a cut, and the `hoppet` line. The warm cut's floor is `varm_min`, not this. 100 000 is Kaldkutt 0.4.8's `MIN_TOKENS` (`bygg/klar/kaldkutt-0.4.8`), where it was a constant; the quality between 100 000 and 160 000 is **not measured** |
-| `stubber` | `av` | `av` or `paa` | stubs in the tail, below |
-
-The numbers are read when a session starts, and with `modus` at `av` nothing is read. The lower values save more and keep less of the conversation word for word; what that does to the answers is ANTATT until a lab has run.
-
-**Stubs in the tail (`stubber` `paa`, T23 #3).** When the tail is built (after its start is chosen, so it starts where it did), a tool result of more than `STUB_STOR` (8 000) characters in a finished turn of the tail is kept as its first `STUB_FORST` (2 000) and last `STUB_SIST` (1 000) characters, with a line `[... N characters left out here by dfo-coldcut: <the way back> ...]` between them. The way back:
-- a result Snip cut: its path and `mcp__dfo-snip__hent` (from Snip's own cut line, so the path is kept though the line itself is left out);
-- a Read (the call is found among the rows by its id): the file's path and to read it again, with `offset` and `limit`;
-- any other result: the command for `oppslag.py` and `<words>`, as the head writes it. Where the mod or the log cannot be named, there is no way back, and the result is kept whole.
-The newest turn (from the last prompt of the tail on) is kept whole; with no prompt in the tail, which starts inside a turn, all of it is. A stub is always shorter than 8 000 characters, so a later cut never makes a stub of a stub. 8 000 is T23's size; the stub's 3 000 characters are its choice. The mod can only say a stub is correct for the file as it was: a Read of a file that has changed gives the new file. Not measured: how often the model fetches a left out part (T23 #3's lab trial: first request after the cut, the count of `hent`, Read and `oppslag.py`, 10 control questions).
-
-## Keeping a project uncut, and the line after a cut (0.4.2, X12)
-
-The owner said yes on 2026-12-04 (T17). Before 0.4.2 the mod cut every idle session in every project, and only the model learnt of it (T16 D22-F7).
-
-- **The block file.** Put an empty file named `.dfo-coldcut-av` (or, as before 0.5.0, `.dfo-kaldkutt-av`) in a project's folder. A session whose folder is that folder, or one below it, is not cut: not cold, not warm. The mod looks for the file when a cut is due, with one `$.fs.exists` per folder from the session's folder (`$.session.cwd()`) up to the top. Found: no cut, and an `ikke_kuttet` line with `grunn` `sperret` in place of the cut's line. That holds also for the line of a prompt that wakes a cold session (`for_sent`), and a subagent or background task in such a project gives no `hoppet` line, since no cut is due there (0.4.6, T19 K5-5). A folder that cannot be read counts as kept (`sperre_ukjent`), since what is not known for certain is not cut. In `skygge` the same line stands in place of `ville_kuttet` or `ville_varmkuttet`, so the shadow still tells what `kutt` would do. A file beside the folder or below it keeps nothing.
-- **Why not `$.fs.ancestors`:** it takes relative `.md` names only (MÅLT: the engine's types, `FsAncestorsRequest.names`). The plan's name has no `.md`.
-- **The line after a cut.** After each cut the engine answered, the owner sees one dim line in the session, written with `$.ui.log`, which is not sent to the model. It gives what was cut (the context before, and about how much was kept, numbers only), says that the earlier messages stay in the transcript file, and names the block file. Nothing is shown in `skygge`, for a cut the engine turned away, or in a project kept uncut. A line that cannot be shown never stands in the way of the cut.
-- **Why `$.ui.log`** (MÅLT: the engine's types, 2.1.330; both 2.1.330 and 2.1.334 validate list the call):
-  - `$.ui.notice` needs an open tool call and is refused otherwise.
-  - `$.ui.toast` is gone after 4 seconds, before anyone comes back to an idle session.
-  - `$.ui.status` pins one line until it is replaced.
-  - `$.ui.notify` goes out through the owner's notification channel.
-- **Not measured:** how the Desktop app draws the line. The types say a `-p` or SDK host receives it as `ui_log` (ANTATT until a real session shows it).
-
-## The rows
-
-`regnskap/<the app's session id, or ukjent>/<a UUID per process>.jsonl` in the plugin's data folder, one JSON line each. The engine reads and writes 4 MiB at most a call, and a file is read and written whole, so before a line would take a file past 4 MiB less 64 KiB the process goes on in `<UUID>-1.jsonl`, then `-2`, and so on, in the same folder; a file that cannot be read is left the same way. A line that replaces one stands where that one stands, in the file before if need be (0.5.1, T24 KC-1: before, every line after the bound was lost). Only the first file of a process has its `lastet` line, so `verktoy/kaldkutt-rapport/rapport.py` joins `<UUID>-1.jsonl` and on to `<UUID>.jsonl` before it joins files by `okt` (T24; before, a part was a session of its own). No file has come near the bound yet. The ledger stores numbers and the session id, never message text, names or paths: numbers, fixed codes, the version, and in `lastet` the engine's session id (`okt`, the name of the transcript file, never its path or content). In `av` nothing is written.
-
-0.4.2 (X5, T16 T8): each process writes its own file, so two processes of one session never write the same file and no line is lost. Before that, one file per app session was read and written whole by each process (the engine's `fs` has no append), and a line written by another process in between was lost. A `claude -p` run started from an app session most likely inherits the app's id (T16 F3, not measured), so its file lies beside its parent's. Its `lastet` line has its own `okt`. `verktoy/kaldkutt-rapport/rapport.py` joins the files of one session by `okt`. Files where `okt` is not known are joined into one session, as the one file was before.
-
-| `hendelse` | When | Fields |
+| Key (title) | Values | Default |
 |---|---|---|
-| `lastet` | when the mod starts in a session, once per session id and process | `t`, `versjon`, `modus`, `motor` (0.4.2: the engine's version from `session.version`, `null` when it is not known), `okt` (0.4.2, X5: the engine's session id from `session.id`, the transcript's name, so that a child process and its parent can be told apart; kept only as an id of at most 128 letters, digits, `_` and `-`, so a path or other text is never stored; `null` when it is not known or not such an id) |
-| `samtale` | at each `SessionStart` the mod hears while it runs (at a process start it usually comes before the mod has read its mode) | `t`, `grunn`: `startup`, `resume`, `clear`, `compact` or `annen` |
-| `forbruk` | at the end of each turn of the main conversation | `t`; for the requests since the last `forbruk` line: `n`, `inn`, `lest`, `skrevet`, `skrevet_5m`, `skrevet_1h`, `ut` for the main conversation, the same with `under_` for the subagents and `komp_` for the engine's own compactions |
-| `hoppet` | when a cut that was due (quiet long enough, at least `MIN_TOKENS`) is stopped by a background task or a subagent; at most one per quiet period | `t`, `grunn` (`bakgrunn` or `agent`), `tokens`, `stille_ms`, `oppgaver`, `yngste_ms`, `ved` |
-| `ville_kuttet`, `kuttet`, `sluppet`, `avvist` | at most one per quiet period | `t`, `grunn`, `tokens`, `faktor`, `beholdt`, `beholdt_anslag`, `hode`, `hode_anslag`, `stille_ms`, `lest`, `skrevet`, `foer`, `ved`, `kilde` |
-| `ville_varmkuttet` | in `varm` `skygge`, at the end of a turn that would have been cut warm (M1) | `t`, `foer`, `beholdt` |
-| `varm_stoppet` | 0.5.3 (T27): at the end of a main turn where the context is at or over the floor (`varm_min`) and the warm cut is stopped, in `varm` `skygge` and `kutt`. At most one per end of a turn. Not written with `varm` at `av`, with `modus` at `av`, in a project kept uncut, under the floor, or when the engine's count is not known | `t`, `grunn`, `tokens`, `grense` (the limit the context had to reach, `varm_min` or what a try lifted it to) |
-| `ikke_kuttet` | at a start or resume that did not cut and wrote no other line, with why (B1-feil). A new conversation the mod knows nothing of gets none | `t`, `grunn`, `ved` (`start`), `tokens` (the count the last turn is known by, or `null`), `naa` (the engine's count now, or `null`), `stille_ms` (or `null`), `kilde`. 0.4.2 (X12): also where a cut was due in a project kept uncut, at any `ved`, with `grunn` `sperret` or `sperre_ukjent` and the fields of a quiet period's line, `beholdt` what the cut would have kept |
-| `vekket` | at the model's first answer in the main conversation after a period that ended as `ville_kuttet`, `kuttet` or `sluppet` | `t`, `etter`, `stille_ms`, `inn`, `lest`, `skrevet`, `skrevet_5m`, `skrevet_1h`, `ut` |
+| `modus` (Mode) | `skygge` shadow: only measures what it would have cut · `kutt` cut: cuts a cold, large, idle session · `av` off: does nothing | `skygge` |
+| `varm` (Warm cut) | `av` off · `skygge` measure only · `kutt` cut. A second cut, at the end of a turn, for a session that grows large while you use it. Needs `modus` at `skygge` or `kutt` | `av` |
+| `varm_min` (Warm cut: threshold) | tokens, 100 000 to 2 000 000 | 300 000 |
+| `slakk` (Cold cut: slack) | minutes after the cache expires, 1 to 10 | 5 |
+| `hale` (Cut: tail) | tokens of the newest messages kept word for word, 10 000 to 40 000 | 40 000 |
+| `hode` (Cut: head) | tokens of the head kept, 3 000 to 12 000 | 12 000 |
+| `kald_min` (Cold cut: minimum context) | tokens the context must reach before a cold cut, 100 000 to 160 000 | 160 000 |
+| `stubber` (Cut: stubs) | `paa` on: a large tool result in an older turn of the tail keeps its first 2 000 and last 1 000 characters, with the way back · `av` off | `av` |
 
-**The fields of a quiet period's line**
-- `foer`: the context before, the same number as `tokens`. What it counts depends on `kilde` (T19 R1-10, to be changed later): with `motor` it is the engine's `context_tokens`, which counts the last answer's output too; with `minne` and `logg` it is the input side only. So `R = foer - beholdt` below is a little larger on `motor` lines, by the output of the last answer.
-- `grunn` on a warm cut's line (`ved: varm`): `varm` when the plan could cut (0.4.4, T19 K-c; 0.4.1–0.4.3 wrote `kald`), otherwise the plan's reason (`uten_start`, `uten_hode`, `for_lite`).
-- `beholdt`: what the cut keeps or would have kept, head and tail in real tokens. It is an estimate: the head and tail estimate (`beholdt_anslag`) times `faktor`. It is `null` on a `sluppet` line whose plan could not cut.
-- `lest` and `skrevet`: the cache read and write of the turn after, all its requests summed. 0.4.2 (X7, X7b): `null` when another conversation began first (`resume`, `clear`, `startup`) or somebody else compacted it first; the mod's own compaction keeps them.
-- `ved`: `start` (the start of a conversation decided before it went on), `tikk` (the timer decided), `prompt` (a prompt woke the session first) or `varm` (the end of a large turn, M1).
+A number outside its range counts as the default. A smaller tail or head saves more and keeps less of the conversation word for word. Keep a project from ever being cut by putting an empty file named `.dfo-coldcut-av` in its folder.
 
-**The reasons on an `ikke_kuttet` line** (B1-feil)
-- `liten`: the engine's fields put the context below `MIN_TOKENS`
-- `prompt`: a prompt or a turn came while the mod read or planned
-- `avvik`: the engine and the transcript tell counts more than `AVVIK` apart
-- `ingen`: neither source told the last turn (written only after a resume or a fork)
-- `provd`: this last turn was tried already, whatever it is known from (0.4.4, T19 R1-6: before, only `logg`); the engine's time may move by less than 1 s
-- `sperret` (0.4.2, X12): the project is kept uncut; `.dfo-coldcut-av` is in the session's folder or a folder above it
-- `sperre_ukjent` (X12): the folders could not be read, so it is not known whether the project is kept uncut, and it is not cut
-- `lever`: the engine says the cache still lives
-- `telling`: the engine counts another context now (see above)
-- `tidsgrense`: the plan was not done within `GRENSE_MS`, and no cut was sent
-- `klokke`: the timer was deciding; it reads the start at its next tick
-- `feil`: the read failed
-- otherwise the rule's reason: `ukjent`, `opptatt`, `forsokt`, `varm`, `bakgrunn` or `agent`
+## What is stored, where, and how to delete it
 
-**The reasons on a `varm_stoppet` row** (0.5.3, T27; `grunn`, fixed words)
-- `bakgrunn`: a fresh background task stands in the way (younger than `BAKGRUNN_MS`)
-- `liste_mangler`: the list of background tasks is not known (a turn that ended without `classic.Stop`, or after the module was loaded again), which stops the cut like a fresh task
-- `agent`: a subagent is running or waiting
-- `timer`: the timer, a start or another end of a turn was deciding
-- `grense`: the context is over the floor but under the limit a try lifted (`grense` says which). After an `avvist` the limit stays at the floor, so this follows a `sluppet` or a third new try
-- `avbrutt`: the turn did not end with an answer (interrupted, an error or a refusal)
-- `prompt`: a prompt came while the cut was planned
-- Where a row is written for the end of the turn already (`kuttet`, `avvist`, `sluppet`, `ville_varmkuttet`, or `ikke_kuttet` in a project kept uncut), there is no `varm_stoppet`. A plan that cannot cut in `skygge` writes nothing, as before. A failed read or plan writes nothing either (ANTATT that this is rare).
-- `verktoy/kaldkutt-rapport/rapport.py` counts the row per `grunn` in part 1.
+- **A ledger** of numbers and fixed words (token counts, times, the reason for each decision), never message text, names or paths. It is in `plugins/data/dfo-coldcut-dfo-plugins/regnskap/` under your Claude config folder, by default `~/.claude/plugins/data/dfo-coldcut-dfo-plugins/regnskap/`. Nothing is stored in your projects.
+- **Shortened conversations:** in `kutt` mode Coldcut asks Claude Code to compact the conversation and shows one dim line after a cut. The cut-out part stays in the session's own transcript file.
+- **Delete it:** move the `regnskap` folder to the trash. `claude plugin uninstall dfo-coldcut@dfo-plugins` removes the plugin's data folder too, unless you add `--keep-data`.
 
-**The two `sluppet` reasons**
-- `tidsgrense`: the start stopped waiting for a cut it had sent.
-- `for_sent`: a cut was due, but the prompt came first. The plan numbers say what it would have kept. There is no such line when the woken turn ended before the line was made (0.4.6, T19 K5-2), and in a project kept uncut the line is `ikke_kuttet` in its place (K5-5).
+## Limits, and what is not measured
 
-**On a `hoppet` line**
-- `oppgaver`: the number of tasks listed at the end of the last turn. It is `null` when the list is not known.
-- `yngste_ms`: how long ago the mod first saw the youngest of those tasks. It is `null` when no task is listed or the ages are not known.
+- Whether a shorter conversation changes the quality of Claude's answers is **not measured**. A smaller `hale` or `hode`, a lower `kald_min` and `stubber` are all unmeasured in that respect.
+- How much it saves in real use is not measured. In a lab run (synthetic sessions, Haiku), the first request after a resume went from 165 861 to 23 038 tokens.
+- It relies on the transcript format, which Claude Code does not document. It is assumed stable (checked against 2.1.330). Where Claude Code lacks what it needs, it stays off.
+- Cuts that fail or are not certain are skipped, and the conversation stays as it is.
 
-**Counts and missing lines**
-- The counts are the `usage` the API reported. A missing count is 0, so `skrevet_5m + skrevet_1h` can be less than `skrevet`.
-- A request without `usage` is not counted: `n` counts only the ones that had it.
-- Requests after the last `forbruk` line of a process that ends are not written.
-- Requests the engine makes outside a turn are not seen.
-- There is no `vekket` line when:
-  - the answer had no `usage`
-  - another conversation or somebody else's compaction came first
-  - the cut was turned away (`avvist`)
-  - the process ended before the answer
-- After several restarts in one quiet period, the period may have more than one line. They have the same `t - stille_ms`.
+More detail (the rules, the ledger rows, the numbers in the code): [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
-## The formula: what the cuts saved, from the ledger alone
+## Uninstall
 
-For each quiet period with a `ville_kuttet` or `kuttet` line and its `vekket` line:
+```
+claude plugin uninstall dfo-coldcut@dfo-plugins
+```
 
-- **`R`, the tokens the cut takes out of the context:**
-  - `ville_kuttet`: `R = foer - beholdt`. This is an **upper bound**, because `beholdt` leaves out the system prompt and tools, which stay after a cut. In the lab the context after a cut was 2 735 to 7 717 tokens larger than `beholdt` (MÅLT by Plugin 18, synthetic sessions). Where that fixed part `O` is known, use `R = foer - beholdt - O`.
-  - `kuttet`: `R >= foer - (inn + lest + skrevet)` of the `vekket` line. This is a lower bound, because the new prompt is in the measured side.
-- **The first request after the pause** writes `R` tokens less, at the write price of its lifetime: one hour if `skrevet_1h > 0` on `vekket`, otherwise five minutes.
-- **Each later request of the main conversation** reads `R` tokens less, at the read price. There are `N` of them.
-  - `N` is the `n` of the waking turn's `forbruk` line minus 1, plus the `n` of each later `forbruk` line.
-  - The count stops at the next line of a quiet period, at a `samtale` line, or at a `forbruk` line with `komp_n > 0`.
-  - A new process alone does not stop it.
-- **The saving of one period** is `S = R · pris_skriv + R · N · pris_les`. `S_alle` is the sum over all periods.
-- **All use, `K`:** the sum over the `forbruk` lines of `inn · pris_inn + lest · pris_les + skrevet_5m · pris_skriv_5m + skrevet_1h · pris_skriv_1h + ut · pris_ut`. Sum it the same way for the main conversation, `under_` and `komp_`. Price a write of unknown lifetime at five minutes.
-- **Saved share:** `S_alle / K` in `skygge`, and `S_alle / (K + S_alle)` in `kutt`.
-- **Not counted:**
-  - automatic compactions that would have come sooner or later
-  - output that differs after a cut
-  - `sluppet`/`for_sent` periods, which saved nothing (the cost they missed can be priced with `R = foer - beholdt`)
+## License
 
-## The numbers, and proposals for the lab
-
-All are in `hooks/regel.ts`. The proposals are **not in force**. The defaults change only after the lab has measured what the proposals do to quality.
-
-| Constant | Value | Meaning | Proposal |
-|---|---|---|---|
-| `MIN_TOKENS` | 160 000 | below this a cut is not worth it; 0.5.3: the option `kald_min` (100 000–160 000) sets it lower | **120 000** |
-| `HALE` | 40 000 | the verbatim tail, real tokens; 0.5.3: the option `hale` (10 000–40 000) sets it lower | **30 000** |
-| `HODE` | 12 000 | the head, real tokens; 0.5.3: the option `hode` (3 000–12 000) sets it lower | — |
-| `HALE_LAV`, `HODE_LAV`, `KALD_MIN_LAV` | 10 000, 3 000, 100 000 | 0.5.3 (T27): the lowest the options may set | — |
-| `VARM_NYE_FORSOK` | 3 | 0.5.3 (T27): the new tries an `avvist` warm cut gives per step of growth | — |
-| `STUB_STOR`, `STUB_FORST`, `STUB_SIST` | 8 000, 2 000, 1 000 | 0.5.3 (T27): characters: the size of a result that becomes a stub, and what a stub keeps | — |
-| `BRIEF_TEGN` | 4 000 | 0.4.2 (X1, T16 F6): characters the first message keeps at least, whatever the faktor; `ANDEL` still bounds the whole | — |
-| `ANDEL` | 0.6 | what is kept, at most, of the context | — |
-| `SLAKK_MS` | 300 000 | the cache may live this much longer than its lifetime, by default; the option `slakk` (1–10 minutes, 0.5.1) and `DFO_COLDCUT_SLAKK` override it | — |
-| `BAKGRUNN_MS` | 3 600 000 | a background task blocks until this long after it was first seen | — |
-| `TTL_UKJENT` | 3 600 000 | the lifetime when the transcript does not say it | — |
-| `GRENSE_MS` | 5 000 | how long the start waits for its cut | — |
-| `AVVIK` | 0.05 | how far the engine's count and the transcript's may differ | — |
-| `UT_MAKS` | 64 000 | 0.4.4 (T19 R1-4): how far below the engine's own count `session.usage` may be when the engine's fields alone are known (the last answer's output, ANTATT) | — |
-| `VARM_MIN` | 300 000 | the warm cut's floor (M1) by default; the option `varm_min` (100 000–2 000 000) and `DFO_COLDCUT_VARM_MIN` override it. 0.4.2: 400 000 | — |
-| `LOGG_FORST` | 262 144 | what is read of the transcript first (0.4.1) | — |
-| `LOGG_BYTES` | 4 194 304 | what is read of the transcript at most | — |
-
-## Files and tests
-
-| File | What it holds |
-|---|---|
-| `hooks/register.ts` | the state and the hooks |
-| `hooks/regel.ts` | the numbers and the rules: `vurder`, `vurder_varm`, `les_varm_min`, `ttl`, `modus`, `er_eget`; 0.4.2: `BRIEF_TEGN`, `SPERRE`, `foreldre`, `beskjed`; 0.5.1: `les_slakk` (no imports); 0.5.3: `etter_avvist`, `stopp_grunn`, `les_hale`, `les_hode_valg`, `les_kald_min`, `les_stubber` |
-| `hooks/plan.ts` | what a cut keeps: head, tail, calibration; 0.5.3: `stubb_hale` |
-| `hooks/kilde.ts` | what the last turn is known from: the transcript's end, the engine's fields, the choice between them |
-| `hooks/regnskap.ts` | the ledger lines and how a line is written |
-
-Tests:
-- `claude plugin test plugin-live/mods/kaldkutt`
-- `python3 -m unittest plugin-live/mods/kaldkutt/test_oppslag.py plugin-live/mods/kaldkutt/test_versjon.py`
-- from this folder, 0.5.1: `python3 -m unittest test_slakk.py test_kontrakt.py`
-- from this folder, 0.5.3: `python3 -m unittest test_t27.py`
-
-`hooks/likhet.test.ts` runs 41 synthetic runs. They must give byte for byte the same ledger and the same cuts as the frozen 0.4.0. The reference dumps in `hooks/likhet.gull.ts` were recorded from `bygg/t13f/dfo-kaldkutt`. With `varm` at `av` they still hold. Two exceptions, where 0.4.0 had the bug B1-feil: 'motoren teller en annen kontekst' and 'motor og logg innen AVVIK' were recorded from the fixed source and checked by hand. The `ikke_kuttet` lines are left out of the comparison, since 0.4.0 wrote none; they are tested in `hooks/v040.test.ts`. The version on the `lastet` line, 0.4.1, is read as 0.4.0. 0.4.2 (X4, X5): the `lastet` line's version is read as 0.4.0 and its fields `motor` and `okt` (both `null` in that world) are left out; nothing else on the line is compared differently.
-
-`hooks/varm.test.ts` holds the warm cut's tests. Each test's answer is worked out by hand. 0.5.3 changed one: «a prompt while the warm cut is on its way» used to say that no new try came at the same size, which was 0.5.2's rule.
-
-`hooks/t27.test.ts` holds the tests of 0.5.3 (T27): the new try after `avvist` and its cap, the `varm_stoppet` row and each of its reasons, the options `hale`, `hode`, `kald_min` and `stubber` (unit and through the hooks), and that the defaults give the plan of 0.5.2. Each part was run red before its code. `test_t27.py` holds the four options' place in `plugin.json` (the defaults, since `plugin test` leaves the manifest's out) and the numbers in the code.
-
-`hooks/v042.test.ts` holds the tests of the 0.4.2 fixes (T17 B: X4, X1, X7, X7b, X6, X12). Each failed against the code before its fix (T17-B report).
-
-`hooks/t24.test.ts` holds the tests of the option `slakk` (0.5.1, T24), and `test_slakk.py` its place in `plugin.json`, with 5 as the default, since `plugin test` leaves the manifest's defaults out. `hooks/kontrakt.test.ts` and `test_kontrakt.py` hold the contract with Snip (T23 forslag 6): Snip's cut line and the name of `hent`, by the new names and the old, byte for byte the lines Snip's own contract test holds (the same sha256 on both sides).
-
-Lab: `lab/royk-t13/`. Reports in `spesifikasjoner/oppgaver-v3/rapporter/`:
-- `T13-kaldkutt.md`
-- `T13c-kaldkutt-forbedringer.md`
-- `T13d-B-kaldkutt-030.md`
-- `T13f-B-kaldkutt-040.md`
+Copyright (c) 2026 Sebastian Swahn. Licensed under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/legalcode): use and share unchanged copies with credit; no warranty, and no liability. See [LICENSE](LICENSE).

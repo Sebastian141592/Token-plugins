@@ -42,7 +42,7 @@
 // (regnskap/<app id|ukjent>/<UUID>.jsonl), and rewrites it whole, so a session's count line is one line that grows.
 import type { Register } from 'claude-code'
 
-export const VERSJON = '0.2.2'
+export const VERSJON = '0.2.3'
 export const STANDARD = ['mcp__Claude_Browser__', 'mcp__visualize__', 'mcp__claude-artifacts__'] as const
 // the docs connector: a server named by a UUID, and the tool name is exactly batch, guide or update
 export const DOKUMENT = /^mcp__[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}__(?:batch|guide|update)$/

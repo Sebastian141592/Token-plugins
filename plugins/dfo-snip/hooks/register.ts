@@ -62,7 +62,7 @@
 // as for every tool: a Read result with an image, PDF pages or another block that is not text goes on whole. The cut line is unchanged.
 import type { Register } from 'claude-code'
 
-export const VERSJON = '0.3.2'
+export const VERSJON = '0.3.3'
 export const TAK = 16000
 export const HODE = 10000
 export const HALE = 4000

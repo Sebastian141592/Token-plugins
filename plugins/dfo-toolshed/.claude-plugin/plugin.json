@@ -1,7 +1,7 @@
 {
   "name": "dfo-toolshed",
   "displayName": "Toolshed",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "engines": {
     "claude-code": ">=2.1.330"
   },
@@ -14,7 +14,7 @@
     "modus": {
       "type": "string",
       "title": "Move seldom-used tools",
-      "description": "paa: the tools on the list are kept out of every request (only their names stay), and Claude loads each one with ToolSearch when it needs it. This applies from the next new session; a resumed session keeps its tools as they were. skygge (the default): moves nothing, only counts what paa would move. av: does nothing.",
+      "description": "paa (on): the tools on the list are kept out of every request (only their names stay), and Claude loads each one with ToolSearch when it needs it. This applies from the next new session; a resumed session keeps its tools as they were. skygge (shadow: measure only; the default): moves nothing, only counts what paa would move. av (off): does nothing.",
       "options": [
         "av",
         "skygge",

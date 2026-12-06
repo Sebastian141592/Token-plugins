@@ -1,7 +1,7 @@
 {
   "name": "dfo-coldcut",
   "displayName": "Coldcut",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "engines": { "claude-code": ">=2.1.330" },
   "description": "When a session has sat idle and its cache has expired, Coldcut shortens the conversation before the next message, so it costs less to continue. Runs on your machine without a model call, and cut parts can be looked up again.",
   "author": { "name": "Sebastian Swahn" },
@@ -9,52 +9,52 @@
   "userConfig": {
     "modus": {
       "type": "string",
-      "title": "Modus",
-      "description": "skygge: only measures what it would have cut. kutt: cuts a cold, large, idle session. av: does nothing.",
+      "title": "Mode",
+      "description": "skygge (shadow: measure only): only writes down what it would have cut. kutt (cut): cuts a cold, large, idle session. av (off): does nothing.",
       "options": ["skygge", "kutt", "av"],
       "default": "skygge"
     },
     "varm": {
       "type": "string",
-      "title": "Varmt kutt",
-      "description": "The warm cut, at the end of a turn once the context has passed varm_min tokens: 300 000 by default, and the limit can be changed with varm_min. skygge: only measures. kutt: cuts. av: does nothing. Needs modus skygge or kutt.",
+      "title": "Warm cut",
+      "description": "The warm cut, at the end of a turn once the context has passed the threshold (varm_min): 300 000 tokens by default. skygge (shadow: measure only): only measures. kutt (cut): cuts. av (off): does nothing. Needs Mode (modus) at skygge or kutt.",
       "options": ["av", "skygge", "kutt"],
       "default": "av"
     },
     "varm_min": {
       "type": "number",
-      "title": "Varmt kutt: grense",
+      "title": "Warm cut: threshold",
       "description": "Tokens the context must have passed before the warm cut, from 100 000 to 2 000 000. Anything else counts as 300 000. The app compacts by itself at about 368 000 of its 400 000. DFO_COLDCUT_VARM_MIN comes first.",
       "default": 300000
     },
     "slakk": {
       "type": "number",
-      "title": "Kaldt kutt: slakk",
+      "title": "Cold cut: slack",
       "description": "Minutes a session must sit idle after its cache has expired before the cold cut, from 1 to 10. Anything else counts as 5. Fewer minutes cut more of the long pauses. DFO_COLDCUT_SLAKK comes first.",
       "default": 5
     },
     "hale": {
       "type": "number",
-      "title": "Kutt: hale",
+      "title": "Cut: tail",
       "description": "Tokens of the newest messages a cut keeps word for word, from 10 000 to 40 000, for the cold and the warm cut. Anything else counts as 40 000. A smaller tail saves more and leaves less of the conversation word for word.",
       "default": 40000
     },
     "hode": {
       "type": "number",
-      "title": "Kutt: hode",
+      "title": "Cut: head",
       "description": "Tokens of the head a cut keeps (what was asked and answered before it), from 3 000 to 12 000, for the cold and the warm cut. Anything else counts as 12 000.",
       "default": 12000
     },
     "kald_min": {
       "type": "number",
-      "title": "Kaldt kutt: minste kontekst",
-      "description": "Tokens the context must have reached before a cold cut, from 100 000 to 160 000. Anything else counts as 160 000. The warm cut's limit is varm_min.",
+      "title": "Cold cut: minimum context",
+      "description": "Tokens the context must have reached before a cold cut, from 100 000 to 160 000. Anything else counts as 160 000. The warm cut's limit is Warm cut: threshold (varm_min).",
       "default": 160000
     },
     "stubber": {
       "type": "string",
-      "title": "Kutt: stubber",
-      "description": "paa: a tool result of more than 8 000 characters in an older turn of the tail is kept as its first 2 000 and last 1 000 characters, with the way back (Snip's hent, a new Read, or oppslag.py). av: the tail is kept as it is.",
+      "title": "Cut: stubs",
+      "description": "paa (on): a tool result of more than 8 000 characters in an older turn of the tail is kept as its first 2 000 and last 1 000 characters, with the way back (Snip's hent tool, a new Read, or the lookup script oppslag.py). av (off): the tail is kept as it is.",
       "options": ["av", "paa"],
       "default": "av"
     }
