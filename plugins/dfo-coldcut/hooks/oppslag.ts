@@ -6,6 +6,16 @@
 // oppslag.py. Python counts characters by code point and has its own whitespace and line breaks; the helpers below do the same.
 
 export const VERKTOY = 'mcp__dfo-coldcut__oppslag'
+
+// T42 M1 (0.5.9): what the engine's verdict on the tool ($.tool.check) means for a cut. A deny rule takes the tool from the model's list, and a head that
+// names it leaves what was cut out of reach (MÅLT in T42). 'allow' and 'ask' let it be called (the mod answers it at tool.call, ahead of the permission
+// check); 'deny' does not; any other answer is not known for certain, and what is not known is not cut. PROVE: the call it is asked about, one word,
+// since no call is there yet.
+export const PROVE = { ord: 'oppslag' }
+export function hindret_av(svar: unknown): 'oppslag_nektet' | 'oppslag_ukjent' | undefined {
+  const d = typeof svar === 'object' && svar !== null ? (svar as { decision?: unknown }).decision : undefined
+  return d === 'allow' || d === 'ask' ? undefined : d === 'deny' ? 'oppslag_nektet' : 'oppslag_ukjent'
+}
 export const MAKS_TEGN = 14000                         // 4 000 tokens of 3.5 characters, as oppslag.py
 const BIT = 1200
 export const TREFF_MAKS = 100

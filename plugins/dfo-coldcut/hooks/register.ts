@@ -9,10 +9,10 @@ import type { Register, SessionMessage } from 'claude-code'
 import { les_ende, motor_felt, velg, type Kilde, type Motor } from './kilde'
 import { kommando, les_api, plan, type Melding } from './plan'
 import { er_eget, etter_avvist, les_hale, les_hode_valg, les_kald_min, les_slakk, les_stubber, les_varm_min, modus, naer, stopp_grunn, ttl, vurder, vurder_varm, GRENSE_MS, HALE, HODE, MERKE, MIN_TOKENS, SLAKK_MS, UT_MAKS, VARM_MIN, type Modus, type Okt, beskjed, foreldre, SPERRE, SPERRE_GAMMEL } from './regel'
-import { OPPSLAG, VERKTOY, sok_i_loggen } from './oppslag'
+import { OPPSLAG, PROVE, VERKTOY, hindret_av, sok_i_loggen } from './oppslag'
 import { bruk_av, forbruk_rad, hoppet_rad, legg_til, okt_navn, periode_rad, skriv_linje, start_rad, stopp_rad, tall, tom, VEKKES, type Rad, type Ved } from './regnskap'
 
-const VERSJON = '0.5.8'                               // the manifest's (test_versjon.py)
+const VERSJON = '0.5.9'                               // the manifest's (test_versjon.py)
 const TIKK_MS = 30000
 const HVILER = ['completed', 'failed', 'killed', 'idle']
 const SKIP = { skip: 'coldcut: left as it is' }
@@ -256,18 +256,27 @@ async function sperre($: Dollar): Promise<'sperret' | 'sperre_ukjent' | undefine
   } catch { return 'sperre_ukjent' }
 }
 
+// T42 M1 (0.5.9): the head sends the model to the lookup tool, so a cut is made only when the engine says the tool may be called (hindret_av in
+// oppslag.ts). A check that fails is not known for certain, and what is not known is not cut. Only where this process registered the tool: in skygge,
+// and with 0.5.5's Bash line, there is no tool to ask about ($.tool.check rejects a name no tool has, MÅLT in the engine).
+async function oppslag_hindret($: Dollar): Promise<'oppslag_nektet' | 'oppslag_ukjent' | undefined> {
+  if (!verktoy) return undefined
+  try { return hindret_av(await $.tool.check({ tool: verktoy, input: PROVE })) } catch { return 'oppslag_ukjent' }
+}
+
 // X12: the owner sees the cut: a dim line in the session's transcript that is not sent to the model ($.ui.log, in the engine's types from 2.1.330).
 // A toast would be gone before anyone came back to an idle session. A line that cannot be shown never stands in the way of the cut.
 function vis($: Dollar, varm: boolean, foer: number, beholdt: number): void {
   try { $.ui.log(beskjed(varm, foer, beholdt)) } catch { /* not shown */ }
 }
 
-// The cut, or in skygge what it would have kept. fra: when the last turn ended. A project kept uncut gets an 'ikke_kuttet' line in its place (X12).
+// The cut, or in skygge what it would have kept. fra: when the last turn ended. A project kept uncut gets an 'ikke_kuttet' line in its place (X12),
+// and so does a session where the lookup tool cannot be called (T42 M1).
 async function fyr($: Dollar, now: number, tokens: number, fra: number, ved: Ved, nr: number): Promise<string> {
   const foer = rort
   let p: Awaited<ReturnType<typeof lag_plan>>
   try { p = await lag_plan($, await $.session.messages(), tokens) } catch (x) { okt = { ...okt, forsokt: true }; throw x }   // R1-13: a plan that fails is tried once a quiet period
-  const sperr = p.grunn === 'kald' ? await sperre($) : undefined
+  const sperr = p.grunn === 'kald' ? (await sperre($)) ?? (await oppslag_hindret($)) : undefined   // T42 M1: as a project kept uncut, with its own grunn
   if (rort !== foer) return 'prompt'                  // a prompt came while it planned
   if (nr && nr !== forsok) return 'tidsgrense'        // the start that waited for it has given it up
   if (kilde !== 'minne') provd = fra                   // R1-6
@@ -339,14 +348,14 @@ async function varmt($: Dollar): Promise<void> {
   if (g !== 'klar') { await varm_stopp($, stopp_grunn(g, okt.bakgrunn), tokens); return }   // T27: the row says what stood in the way
   const foer = rort
   const p = await lag_plan($, await $.session.messages(), tokens)
-  const sperr = p.grunn === 'kald' ? await sperre($) : undefined
+  const sperr = p.grunn === 'kald' ? (await sperre($)) ?? (await oppslag_hindret($)) : undefined   // T42 M1: in kutt and in skygge
   if (rort !== foer) { await varm_stopp($, 'prompt', tokens); return }   // a prompt came while it planned
   const kald = p.grunn === 'kald' ? p : undefined
   const lofte = varm_min + tokens - (kald?.beholdt ?? 0)
   const forrige = varm_forsok
   varm_grense = lofte                                 // the next only after new growth, as if this had cut; a cut that lands starts it at varm_min
   varm_forsok = 0                                     // T27: a lifted limit is a new step of growth, with its own new tries
-  if (sperr && kald) {                                // X12: a project kept uncut, in kutt and in skygge
+  if (sperr && kald) {                                // X12: a project kept uncut, in kutt and in skygge; T42 M1: or the lookup tool not to be called
     await skriv($, { ...periode_rad(now, 'ikke_kuttet', sperr, tokens, now, 'varm', kilde), ...tall(kald) })
     return
   }
