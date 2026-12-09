@@ -1,0 +1,65 @@
+<div class="cc-tekst" data-dybde="0.04">
+  <p class="cut-kicker t-label" data-inn="0">01 · The conversation</p>
+  <h2 class="t-h1" data-inn="0">Coldcut</h2>
+  <p class="cut-ingress t-lead" data-inn="0.08">After an idle pause, Coldcut shortens a long conversation before your next message. <span class="text-muted">It works locally, without a model call.</span></p>
+  <ul class="cut-fakta t-body">
+    <li data-inn="0.15">Keeps a short head and the newest messages word for word.</li>
+    <li data-inn="0.19">The rest stays in the transcript, where Claude can search it with <code>oppslag</code>.</li>
+    <li data-inn="0.23">Cuts at most once per pause, and only when everything it needs is known.</li>
+  </ul>
+  <p class="cut-versjon t-meta" data-inn="0.25">Coldcut 0.5.9 · dfo-coldcut</p>
+</div>
+<div class="cut-figur cc-figur" data-dybde="0.14">
+  <div class="cc-scene" role="img" aria-label="Animation: a conversation is cut after an idle pause. The head and the newest messages stay; the middle is replaced by a searchable marker.">
+    <div class="cc-lag" aria-hidden="true">
+      <div class="cc-status">
+        <span class="cc-chip">
+          <span class="cc-klokke"><span class="cc-klokke__viser"></span></span>
+          <span class="cc-chip__tekster">
+            <span class="cc-chip__tekst cc-chip__tekst--a">Idle</span>
+            <span class="cc-chip__tekst cc-chip__tekst--b">Idle · cache expired</span>
+          </span>
+        </span>
+        <span class="cc-tid"><span class="cc-tid__fyll"></span></span>
+      </div>
+
+      <span class="cc-etikett cc-etikett--hode">head</span>
+      <span class="cc-etikett cc-etikett--hale">newest,<br>word for word</span>
+
+      <div class="cc-rad cc-v" style="--i:0;--w:62"><span class="cc-strek"></span></div>
+      <div class="cc-rad cc-h" style="--i:1;--w:78"><span class="cc-strek"></span></div>
+      <div class="cc-rad cc-v" style="--i:2;--w:48"><span class="cc-strek"></span></div>
+
+      <div class="cc-rad cc-h cc-midt" style="--i:3;--k:0;--w:70"><span class="cc-strek"></span></div>
+      <div class="cc-rad cc-v cc-midt" style="--i:4;--k:1;--w:55"><span class="cc-strek"></span></div>
+      <div class="cc-rad cc-h cc-midt" style="--i:5;--k:2;--w:82"><span class="cc-strek"></span></div>
+      <div class="cc-rad cc-v cc-midt" style="--i:6;--k:3;--w:44"><span class="cc-strek"></span></div>
+      <div class="cc-rad cc-h cc-midt" style="--i:7;--k:4;--w:66"><span class="cc-strek"></span></div>
+      <div class="cc-rad cc-v cc-midt" style="--i:8;--k:5;--w:58"><span class="cc-strek"></span></div>
+      <div class="cc-rad cc-h cc-midt" style="--i:9;--k:6;--w:85"><span class="cc-strek"></span></div>
+
+      <div class="cc-transkript"><svg class="cc-transkript__ikon" viewBox="0 0 20 24" focusable="false"><path d="M3 1.5h9.5L17 6v16.5H3z"/><path d="M12.5 1.5V6H17M6.5 11h7M6.5 14.5h7M6.5 18h4.5"/></svg></div>
+
+      <div class="cc-kutt-ytre cc-kutt-ytre--over">
+        <span class="cc-kutt"></span>
+        <span class="cc-saks-bane"><svg class="cc-saks" viewBox="0 0 24 24" focusable="false"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.6 8.6 20 18M8.6 15.4 20 6"/></svg></span>
+      </div>
+
+      <div class="cc-hale">
+        <div class="cc-rad cc-v" style="--i:10;--w:50"><span class="cc-strek"></span></div>
+        <div class="cc-rad cc-h" style="--i:11;--w:74"><span class="cc-strek"></span></div>
+        <div class="cc-rad cc-v" style="--i:12;--w:40"><span class="cc-strek"></span></div>
+        <div class="cc-rad cc-h" style="--i:13;--w:68"><span class="cc-strek"></span></div>
+        <div class="cc-kutt-ytre cc-kutt-ytre--under">
+          <span class="cc-kutt"></span>
+          <span class="cc-saks-bane"><svg class="cc-saks" viewBox="0 0 24 24" focusable="false"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.6 8.6 20 18M8.6 15.4 20 6"/></svg></span>
+        </div>
+      </div>
+
+      <div class="cc-markor-ramme">
+        <span class="cc-markor"><svg class="cc-sok" viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>earlier turns · searchable with oppslag</span>
+      </div>
+    </div>
+  </div>
+  <button class="cut-igjen" type="button" aria-label="Replay the Coldcut animation">Replay</button>
+</div>

@@ -1,0 +1,304 @@
+/* cut.css – skallet for «Cut» v2 (brief 10-cut.md + tillegg 11-cut-rull.md §2, modul A, UI 20).
+   Loddrett rulling med sticky scener. Bare egne klasser med prefiks cut-. tokens.css lenkes uendret.
+   Klassene panelene kan bruke (§4.4): .cut-figur .cut-kicker .cut-ingress .cut-fakta
+   .cut-versjon .cut-igjen .cut-kode (+ .cut-tekst for tekstkolonnen).
+   Skallet setter --p (0–1) på hver <section> og animerer [data-inn] og [data-dybde]. */
+
+:root {
+  --cut-topp-h: 72px;
+  --cut-scene-h: 300vh;            /* Coldcut, Snip, Toolshed (11 §2) */
+  --cut-hero-h: 200vh;
+  --aktiv-accent: var(--text);
+}
+:root[data-aktiv="coldcut"] { --aktiv-accent: var(--cyan); }
+:root[data-aktiv="snip"] { --aktiv-accent: var(--w-reread); }
+:root[data-aktiv="toolshed"] { --aktiv-accent: var(--w-sub); }
+:root[data-aktiv="install"] { --aktiv-accent: var(--electric-ink); }
+
+html { overscroll-behavior-x: none; }
+body { overflow-x: clip; }
+
+/* ---------- faste elementer ---------- */
+.cut-fremdrift {
+  position: fixed; inset: 0 0 auto 0; z-index: 20; height: 2px;
+  pointer-events: none;
+}
+.cut-fremdrift > span {
+  display: block; height: 100%; background: var(--aktiv-accent);
+  transform-origin: 0 50%; transform: scaleX(0);
+}
+.cut-topp {
+  position: fixed; inset: 0 0 auto 0; z-index: 10;
+  height: var(--cut-topp-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding-inline: var(--s-6);
+  background: linear-gradient(to bottom, var(--bg) 35%, color-mix(in srgb, var(--bg) 0%, transparent));
+  pointer-events: none;
+}
+.cut-topp > * { pointer-events: auto; }
+.cut-merke {
+  font-size: var(--t-ui); font-weight: 600; letter-spacing: -.01em;
+  color: var(--text); text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: 2px;
+}
+.cut-topp__hoyre { display: flex; align-items: center; gap: var(--s-5); }
+.cut-lenke {
+  color: var(--muted); text-decoration: none; font-size: var(--t-ui); font-weight: 500;
+  display: inline-flex; align-items: center; min-height: 44px;
+  transition: color var(--d-fast) var(--ease-out);
+}
+.cut-lenke:hover { color: var(--text); }
+.cut-teller { color: var(--muted); min-width: 4ch; text-align: right; }
+.cut-teller b { color: var(--text); font-weight: 500; }
+
+/* loddrett prikklinje til høyre (11 §2) */
+.cut-prikker {
+  position: fixed; right: var(--s-4); top: 50%; z-index: 10;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.cut-prikk {
+  --prikk-accent: var(--text);
+  position: relative;
+  width: 24px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer;
+  border-radius: var(--r-pill);
+}
+.cut-prikk[data-gaa="coldcut"] { --prikk-accent: var(--cyan); }
+.cut-prikk[data-gaa="snip"] { --prikk-accent: var(--w-reread); }
+.cut-prikk[data-gaa="toolshed"] { --prikk-accent: var(--w-sub); }
+.cut-prikk[data-gaa="install"] { --prikk-accent: var(--electric-ink); }
+.cut-prikk::before, .cut-prikk__fyll {
+  content: ""; position: absolute; left: 11px; top: 6px;
+  width: 2px; height: 20px; border-radius: 1px;
+}
+.cut-prikk::before { background: var(--faint); opacity: .6; transition: opacity var(--d-fast) var(--ease-out); }
+.cut-prikk:hover::before { opacity: 1; }
+.cut-prikk__fyll {
+  background: var(--prikk-accent);
+  transform-origin: 50% 0; transform: scaleY(0);
+  pointer-events: none;
+}
+.cut-prikk[aria-current="true"]::before { opacity: 1; }
+
+/* ---------- seksjonene (11 §2) ---------- */
+.cut-flate { display: block; }
+.cut-spor { display: block; }
+.cut-panel {
+  position: relative;
+  height: var(--cut-scene-h);
+  --panel-accent: var(--text);
+}
+.cut-panel:focus { outline: none; }
+#hero { height: var(--cut-hero-h); --panel-accent: var(--text); }
+#coldcut { --panel-accent: var(--cyan); }
+#snip { --panel-accent: var(--w-reread); }
+#toolshed { --panel-accent: var(--w-sub); }
+#install { height: auto; --panel-accent: var(--electric-ink); }
+
+/* ---------- panelmal (§2): sticky scene ---------- */
+/* Fragmentet har to rot-elementer: tekstkolonnen først, figuren sist. */
+.cut-panel__innhold {
+  position: sticky; top: 0;
+  min-height: 100vh; min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 560px);
+  column-gap: clamp(48px, 7vw, 120px);
+  justify-content: center; align-content: center; align-items: center;
+  padding: calc(var(--cut-topp-h) + var(--s-4)) var(--s-9) var(--s-7);
+  background: radial-gradient(70% 60% at 100% 0%,
+              color-mix(in srgb, var(--panel-accent) 6%, transparent), transparent 70%);
+}
+#install .cut-panel__innhold { position: relative; }
+.cut-panel__innhold > * { grid-row: 1; min-width: 0; }
+.cut-panel__innhold > :first-child { grid-column: 1; }
+.cut-panel__innhold > :last-child:not(:first-child) { grid-column: 2; }
+
+.er-i-bevegelse [data-inn], .er-i-bevegelse [data-dybde] { will-change: transform, opacity; }
+
+.cut-tekst { max-width: 440px; }
+
+.cut-figur {
+  position: relative; overflow: hidden;
+  width: 100%; max-width: 560px; aspect-ratio: 4 / 3;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+}
+
+.cut-kicker {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  font-size: var(--t-label); line-height: 16px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: var(--s-5);
+}
+.cut-kicker::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--panel-accent); flex: none;
+}
+.cut-ingress { margin-top: var(--s-5); text-wrap: pretty; }
+.cut-fakta {
+  list-style: none; margin: var(--s-6) 0 0; padding: 0;
+  display: grid; gap: var(--s-3);
+}
+.cut-fakta > li { position: relative; padding-left: 20px; text-wrap: pretty; }
+.cut-fakta > li::before {
+  content: ""; position: absolute; left: 0; top: 12px;
+  width: 8px; height: 2px; border-radius: 1px; background: var(--panel-accent);
+}
+.cut-fakta code, .cut-ingress code, .cut-versjon code {
+  font-family: var(--font-mono); font-size: .88em;
+  padding: 1px 6px; border-radius: var(--r-chip);
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.cut-versjon { margin-top: var(--s-6); font-family: var(--font-mono); font-size: var(--t-meta); line-height: 18px; color: var(--muted); }
+
+.cut-igjen {
+  position: absolute; right: var(--s-3); bottom: var(--s-3); z-index: 2;
+  min-height: 28px; padding: 4px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--surface-2); color: var(--muted);
+  font-size: var(--t-meta); line-height: 18px; font-weight: 500; cursor: pointer;
+  transition: color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out), transform var(--d-press) var(--ease-out);
+}
+.cut-igjen:hover { color: var(--text); border-color: var(--line-strong); }
+.cut-igjen:active { transform: scale(.96); }
+
+/* kodeblokk */
+.cut-kode {
+  position: relative;
+  background: var(--terminal-bg);
+  border: 1px solid var(--line); border-radius: var(--r-card);
+  overflow: hidden;
+}
+.cut-kode__topp {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  border-bottom: 1px solid var(--terminal-line);
+  background: var(--terminal-bar);
+}
+.cut-kode__topp .t-label { color: var(--terminal-muted); }
+.cut-kode__kopier {
+  min-height: 32px; min-width: 72px; padding: 4px 12px;
+  border: 1px solid var(--terminal-line); border-radius: var(--r-pill);
+  background: transparent; color: var(--terminal-fg);
+  font-size: var(--t-meta); line-height: 18px; font-weight: 500; cursor: pointer;
+  transition: color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out), transform var(--d-press) var(--ease-out);
+}
+.cut-kode__kopier:hover { background: var(--terminal-hover); color: var(--terminal-text); }
+.cut-kode__kopier:active { transform: scale(.96); }
+.cut-kode__kopier[data-kopiert] { color: var(--ok); }
+.cut-kode pre {
+  margin: 0; padding: var(--s-4);
+  font-family: var(--font-mono); font-size: 13px; line-height: 22px;
+  color: var(--terminal-fg);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.cut-kode__linje { display: block; padding-left: 2ch; text-indent: -2ch; }
+.cut-kode__linje::before { content: "$ "; color: var(--terminal-prompt); }
+
+/* ---------- hero (§2.1 + 11 §2) ---------- */
+.cut-hero { grid-template-columns: minmax(0, 960px); }
+.cut-hero > :first-child { grid-column: 1; }
+.cut-hero__tittel { margin-left: -.04em; }
+.cut-snitt {
+  position: relative; display: inline-block;
+  font-size: var(--t-hero); line-height: 1; font-weight: 700; letter-spacing: -.045em;
+}
+.cut-snitt__del { display: block; padding: .04em .08em .06em 0; }
+.cut-snitt__del--over { clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%); }
+.cut-snitt__del--under { position: absolute; inset: 0; clip-path: polygon(0 62%, 100% 38%, 100% 100%, 0 100%); }
+.cut-snitt__linje {
+  position: absolute; left: 0; top: 62%;
+  width: var(--snitt-lengde, 100%); height: 1px; margin-top: -.5px;
+  background: var(--cyan); box-shadow: var(--glow-cyan);
+  transform-origin: 0 50%;
+  transform: rotate(var(--snitt-vinkel, -8deg)) scaleX(0);
+}
+[data-redusert] .cut-snitt__linje { opacity: 0; }
+[data-redusert] .cut-snitt__del--over { transform: translate(calc(-1 * var(--snitt-dx, min(24px, 4vw))), calc(-1 * var(--snitt-dy, min(10px, 1.6667vw)))); }
+[data-redusert] .cut-snitt__del--under { transform: translate(var(--snitt-dx, min(24px, 4vw)), var(--snitt-dy, min(10px, 1.6667vw))); }
+
+.cut-hero__tagline { margin-top: var(--s-4); }
+.cut-ord { display: inline-block; }
+.cut-hero__ingress { margin-top: var(--s-5); max-width: 600px; color: var(--muted); text-wrap: pretty; }
+.cut-hero__knapper { margin-top: var(--s-7); display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+.cut-pille, .cut-knapp {
+  min-height: 44px; padding: 0 var(--s-5);
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  border-radius: var(--r-pill); cursor: pointer;
+  font-size: var(--t-ui); font-weight: 500;
+  transition: transform var(--d-press) var(--ease-out), border-color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out);
+}
+.cut-pille { border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.cut-pille::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pille, var(--text)); }
+.cut-pille:hover { border-color: var(--line-strong); }
+.cut-knapp { border: 1px solid transparent; background: var(--electric); color: var(--on-electric); font-weight: 600; }
+.cut-knapp:hover { background: var(--electric-hover); }
+.cut-pille:active, .cut-knapp:active { transform: scale(.97); }
+
+/* «Scroll»-hint med en liten linje som går nedover */
+.cut-hint {
+  position: absolute; left: 50%; bottom: var(--s-6);
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-2);
+  color: var(--muted);
+  transition: opacity var(--d-base) var(--ease-out);
+}
+.cut-hero > .cut-hint { grid-area: auto !important; }
+.cut-hint.borte { opacity: 0; }
+.cut-hint__linje {
+  position: relative; width: 1px; height: 32px; overflow: hidden;
+  background: var(--line);
+}
+.cut-hint__linje::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 12px;
+  background: var(--text);
+  animation: cut-hint-gaa 1.8s var(--ease-in-out) infinite;
+}
+@keyframes cut-hint-gaa {
+  from { transform: translateY(-12px); }
+  to { transform: translateY(32px); }
+}
+[data-redusert] .cut-hint__linje::after { animation: none; transform: translateY(10px); }
+
+/* ---------- install (§2.5) ---------- */
+#install .cut-panel__innhold { grid-template-columns: minmax(0, 420px) minmax(0, 600px); padding-bottom: var(--s-9); }
+.cut-install__kode { display: grid; gap: var(--s-5); }
+.cut-install__meta { margin-top: var(--s-6); display: grid; gap: var(--s-2); }
+.cut-install__meta a, .cut-versjon a { color: var(--muted); }
+.cut-install__meta a:hover, .cut-versjon a:hover { color: var(--text); }
+
+/* plassholder når en panelfil mangler */
+.cut-plassholder { grid-column: 1 / -1 !important; text-align: left; max-width: 440px; justify-self: center; width: 100%; }
+.cut-plassholder .t-meta { margin-top: var(--s-4); }
+
+/* ---------- redusert bevegelse (11 §4): vanlig høyde, ingen sticky ---------- */
+[data-redusert] .cut-panel, [data-redusert] #hero { height: auto; }
+[data-redusert] .cut-panel__innhold { position: relative; }
+
+/* ---------- smal skjerm (< 900 px) ---------- */
+@media (max-width: 899px) {
+  :root { --cut-topp-h: 56px; --cut-scene-h: 220vh; }
+  .cut-topp { padding-inline: var(--s-4); background: var(--bg); }
+  /* a11y funn 13: høye scener glir opp under toppfeltet, så feltet er tett her og toner ut under */
+  .cut-topp::after {
+    content: ""; position: absolute; inset: 100% 0 auto 0; height: var(--s-3);
+    background: linear-gradient(to bottom, var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
+    pointer-events: none;
+  }
+  .cut-prikker { right: 2px; }
+  .cut-panel__innhold {
+    display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+    gap: var(--s-5);
+    padding: calc(var(--cut-topp-h) + var(--s-2)) var(--s-7) var(--s-6) var(--s-5);
+  }
+  .cut-panel__innhold > :last-child:not(:first-child) { order: -1; }
+  #install .cut-panel__innhold > :last-child { order: 0; }
+  .cut-figur { width: min(100%, calc(40svh * 4 / 3)); align-self: center; }
+  .cut-tekst { max-width: none; }
+  .cut-kicker { margin-bottom: var(--s-3); }
+  .cut-fakta { margin-top: var(--s-4); }
+  .cut-hero__knapper { margin-top: var(--s-6); }
+  .cut-hero__ingress { font-size: var(--t-body); line-height: 26px; }
+  .cut-kode pre { font-size: 12px; line-height: 20px; }
+}

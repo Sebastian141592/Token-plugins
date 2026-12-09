@@ -1,0 +1,283 @@
+/* tokens.css – designsystemet for FLOW-mockupene (00-designsystem.md §2–§5).
+   Mørk modus er standard. Lys modus: <html data-theme="light"> (bare mockup 2 og komponentarket).
+   KLASSENAVN OG VARIABELNAVN ER FROSNE fra MILEPÆL A. Endringer krever ja fra masterchatten. */
+
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+
+  /* §2.1 flater og tekst */
+  --bg: #0B0D10;
+  --surface: #12161D;
+  --surface-2: #1A1F28;
+  --surface-3: #232A35;
+  --line: #262C36;
+  --line-strong: #3A4250;
+  --text: #F2F5F8;
+  --muted: #8A94A3;
+  --faint: #5A6372;
+  --electric: #0055FF;
+  --electric-hover: #1A66FF;
+  --electric-ink: #6E9BFF;
+  --cyan: #00F2FE;
+  --white: #FFFFFF;
+  --on-electric: #FFFFFF;
+
+  /* §2.2 innhold i elva */
+  --c-prefix: #1C2B45;
+  --c-new: #00F2FE;
+  --c-carried: #2B3E5C;
+  --c-old: #22324B;
+  --c-compact: #3D4F6E;
+  --c-output: #FFFFFF;
+
+  /* §2.3 de fem typene sløsing */
+  --w-cache: #FF6B2C;
+  --w-reread: #FFB224;
+  --w-repeat: #FF3D9A;
+  --w-dead: #8E97A8;
+  --w-sub: #9B6BFF;
+  /* RGB-trippel til rgba() og canvas */
+  --w-cache-rgb: 255, 107, 44;
+  --w-reread-rgb: 255, 178, 36;
+  --w-repeat-rgb: 255, 61, 154;
+  --w-dead-rgb: 142, 151, 168;
+  --w-sub-rgb: 155, 107, 255;
+  --cyan-rgb: 0, 242, 254;
+  --electric-rgb: 0, 85, 255;
+
+  /* §2.5 glød */
+  --glow-cyan: 0 0 0 1px rgba(0,242,254,.35), 0 0 16px rgba(0,242,254,.35), 0 0 48px rgba(0,242,254,.15);
+  --glow-blue: 0 0 0 1px rgba(0,85,255,.45), 0 0 24px rgba(0,85,255,.45);
+  --glow-a1: 0 0 0 1px rgba(255,107,44,.35), 0 0 16px rgba(255,107,44,.35), 0 0 48px rgba(255,107,44,.15);
+  --glow-a2: 0 0 0 1px rgba(255,178,36,.35), 0 0 16px rgba(255,178,36,.35), 0 0 48px rgba(255,178,36,.15);
+  --glow-a3: 0 0 0 1px rgba(255,61,154,.35), 0 0 16px rgba(255,61,154,.35), 0 0 48px rgba(255,61,154,.15);
+  --glow-a4: none; /* a4 har ingen glød */
+  --glow-a5: 0 0 0 1px rgba(155,107,255,.35), 0 0 16px rgba(155,107,255,.35), 0 0 48px rgba(155,107,255,.15);
+  --text-glow: 0 0 24px rgba(0,242,254,.45);
+
+  /* glass */
+  --glass-bg: rgba(18,22,29,.62);
+  --glass-bg-solid: rgba(18,22,29,.94);
+  --glass-line: rgba(255,255,255,.08);
+  --glass-inset: inset 0 1px 0 rgba(255,255,255,.06);
+  --grid-line: rgba(255,255,255,.035);
+  --ghost-line: rgba(255,255,255,.16);
+  --ghost-line-strong: rgba(255,255,255,.32);
+  --hover-wash: rgba(255,255,255,.04);
+  --track: rgba(255,255,255,.04);
+
+  /* chips (egne tokens så lys modus kan overstyre) */
+  /* stiltokens (05-tre-stiler.md): hver mockup overstyrer disse i sin theme.css */
+  --accent: var(--cyan); --accent-rgb: var(--cyan-rgb);              /* valg, fokus, spillehode */
+  --ink: var(--text);                 /* blekklinje (look 'ink') */
+  --font-serif: ui-serif, "New York", Georgia, serif;
+  --glass-blur: blur(20px) saturate(140%);   /* none = ingen glass */
+  --thumb-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  --hatch: rgba(142,151,168,.14);     /* skråstreker i likely-chips */
+  --shimmer: rgba(255,255,255,.07);   /* skjelett */
+  --terminal-bar: rgba(255,255,255,.04); --terminal-dot: #4A525F; --terminal-muted: #8A94A3;
+  --terminal-text: #F2F5F8; --terminal-prompt: #00F2FE; --terminal-fg: #C9D1DC;
+  --terminal-line: rgba(255,255,255,.06); --terminal-hover: rgba(255,255,255,.08);
+  --r-xs: 2px; --r-inner: 8px; --r-md: 12px; --r-key: 5px;
+
+  --chip-measured-bg: rgba(0,242,254,.10);
+  --chip-measured-fg: #7FF8FF;
+  --chip-calc-bg: rgba(0,85,255,.16);
+  --chip-calc-fg: #8FB0FF;
+  --chip-upper-fg: #C4CBD6;
+  --chip-upper-line: #8E97A8;
+  --chip-proven-bg: rgba(255,255,255,.12);
+  --chip-synth-bg: rgba(255,255,255,.06);
+  --stamp-bg: rgba(0,85,255,.10);
+  --terminal-bg: #07090C;
+  --ok: #4ADE80;
+  --err: #FF6B6B;
+
+  /* §3 typografi */
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  --t-hero: clamp(96px, 16vw, 200px);
+  --t-h1: clamp(40px, 6vw, 80px);
+  --t-h2: clamp(32px, 4vw, 48px);
+  --t-h3: 24px;
+  --t-lead: 20px;
+  --t-body: 17px;
+  --t-ui: 15px;
+  --t-meta: 13px;
+  --t-label: 12px;
+  --t-chip: 11px;
+
+  /* §4 avstand, radier, skygge */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --content-max: 1200px;
+  --gutter: 24px;
+  --r-chip: 6px; --r-control: 10px; --r-card: 14px; --r-panel: 20px; --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 8px 24px rgba(0,0,0,.45);
+  --shadow-3: 0 40px 120px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
+
+  /* §5 bevegelse */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --d-press: 120ms; --d-fast: 180ms; --d-base: 240ms; --d-slow: 420ms;
+  --d-morph: 1200ms; --d-story: 1600ms;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F5;
+  --surface-3: #E3E8EF;
+  --line: #DCE1E8;
+  --line-strong: #C3CAD4;
+  --text: #0B0D10;
+  --muted: #5B6573;
+  --faint: #8A94A3;
+  --electric: #0047E0;
+  --electric-hover: #1A5CEB;
+  --electric-ink: #0047E0;
+  --cyan: #0090A8;
+  --white: #0B0D10;
+
+  --c-prefix: #9FB2CC;
+  --c-new: #00A3C4;
+  --c-carried: #C9D6E8;
+  --c-old: #D6E0EC;
+  --c-compact: #B4C3D8;
+  --c-output: #0B0D10;
+
+  --w-cache: #D9480F;
+  --w-reread: #B7791F;
+  --w-repeat: #C2185B;
+  --w-dead: #6B7280;
+  --w-sub: #6D28D9;
+  --w-cache-rgb: 217, 72, 15;
+  --w-reread-rgb: 183, 121, 31;
+  --w-repeat-rgb: 194, 24, 91;
+  --w-dead-rgb: 107, 114, 128;
+  --w-sub-rgb: 109, 40, 217;
+  --cyan-rgb: 0, 144, 168;
+  --electric-rgb: 0, 71, 224;
+
+  --glow-cyan: 0 0 0 1px rgba(0,144,168,.30), 0 0 14px rgba(0,144,168,.22);
+  --glow-blue: 0 0 0 1px rgba(0,71,224,.35), 0 0 18px rgba(0,71,224,.25);
+  --glow-a1: 0 0 0 1px rgba(217,72,15,.30), 0 0 14px rgba(217,72,15,.2);
+  --glow-a2: 0 0 0 1px rgba(183,121,31,.30), 0 0 14px rgba(183,121,31,.2);
+  --glow-a3: 0 0 0 1px rgba(194,24,91,.30), 0 0 14px rgba(194,24,91,.2);
+  --glow-a5: 0 0 0 1px rgba(109,40,217,.30), 0 0 14px rgba(109,40,217,.2);
+  --text-glow: none;
+
+  --glass-bg: rgba(255,255,255,.72);
+  --glass-bg-solid: rgba(255,255,255,.96);
+  --glass-line: rgba(11,13,16,.08);
+  --glass-inset: inset 0 1px 0 rgba(255,255,255,.8);
+  --grid-line: rgba(11,13,16,.05);
+  --ghost-line: rgba(11,13,16,.16);
+  --ghost-line-strong: rgba(11,13,16,.32);
+  --hover-wash: rgba(11,13,16,.04);
+  --track: rgba(11,13,16,.05);
+
+  --chip-measured-bg: rgba(0,144,168,.12);
+  --chip-measured-fg: #00697C;
+  --chip-calc-bg: rgba(0,71,224,.10);
+  --chip-calc-fg: #0047E0;
+  --chip-upper-fg: #4A5360;
+  --chip-upper-line: #8A94A3;
+  --chip-proven-bg: rgba(11,13,16,.08);
+  --chip-synth-bg: rgba(11,13,16,.05);
+  --stamp-bg: rgba(0,71,224,.07);
+  --thumb-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+  --hatch: rgba(90,99,114,.16);
+  --shimmer: rgba(255,255,255,.7);
+  --terminal-bg: #0B0D10;
+  --ok: #15803D;
+  --err: #C0262D;
+
+  --shadow-1: 0 1px 2px rgba(11,13,16,.10);
+  --shadow-2: 0 8px 24px rgba(11,13,16,.12);
+  --shadow-3: 0 40px 120px rgba(11,13,16,.20), 0 0 0 1px rgba(11,13,16,.06);
+}
+
+@media (max-width: 899px) { :root { --gutter: 16px; } }
+
+/* et scope kan sette data-theme på en div (brukes i komponentarket for å vise begge temaer) */
+[data-theme="dark"], [data-theme="light"] { background: var(--bg); color: var(--text); }
+
+/* ---- base ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-size: var(--t-ui);
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, p, figure { margin: 0; }
+button { font: inherit; color: inherit; }
+img, svg, canvas { display: block; max-width: 100%; }
+.num, .tnum { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+
+/* fokus: aldri fjernet (§4) */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.glass :focus-visible, .tip :focus-visible { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .25); }
+
+/* typografi-klasser */
+.t-hero { font-size: var(--t-hero); line-height: .9; font-weight: 700; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.t-h1 { font-size: var(--t-h1); line-height: 1.02; font-weight: 700; letter-spacing: -.03em; }
+.t-h2 { font-size: var(--t-h2); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; }
+.t-h3 { font-size: var(--t-h3); line-height: 30px; font-weight: 600; letter-spacing: -.01em; }
+.t-lead { font-size: var(--t-lead); line-height: 30px; font-weight: 400; }
+.t-body { font-size: var(--t-body); line-height: 26px; }
+.t-ui { font-size: var(--t-ui); line-height: 22px; font-weight: 500; }
+.t-meta { font-size: var(--t-meta); line-height: 18px; color: var(--muted); }
+.t-label { font-size: var(--t-label); line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.t-chip { font-size: var(--t-chip); line-height: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.text-muted { color: var(--muted); }
+.text-glow { text-shadow: var(--text-glow); }
+
+/* flater */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-inset), var(--shadow-2);
+}
+@supports not (backdrop-filter: blur(1px)) { .glass { background: var(--glass-bg-solid); } }
+.grid-bg {
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.container { max-width: var(--content-max); margin-inline: auto; padding-inline: var(--gutter); }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* sløsingstyper som klasser (farge-token pr. type): .wt-a1 … .wt-a5 setter --wt og --wt-rgb */
+.wt-a1 { --wt: var(--w-cache);  --wt-rgb: var(--w-cache-rgb);  --wt-glow: var(--glow-a1); }
+.wt-a2 { --wt: var(--w-reread); --wt-rgb: var(--w-reread-rgb); --wt-glow: var(--glow-a2); }
+.wt-a3 { --wt: var(--w-repeat); --wt-rgb: var(--w-repeat-rgb); --wt-glow: var(--glow-a3); }
+.wt-a4 { --wt: var(--w-dead);   --wt-rgb: var(--w-dead-rgb);   --wt-glow: var(--glow-a4); }
+.wt-a5 { --wt: var(--w-sub);    --wt-rgb: var(--w-sub-rgb);    --wt-glow: var(--glow-a5); }
+
+/* §5 redusert bevegelse: overganger blir 150 ms med bare opasitet */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 150ms !important;
+  }
+}

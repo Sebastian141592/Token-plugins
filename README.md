@@ -1,6 +1,28 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="bilder/cut-banner.svg">
+    <source media="(prefers-color-scheme: light)" srcset="bilder/cut-banner-lys.svg">
+    <img src="bilder/cut-banner.svg" alt="Cut: Coldcut, Snip and Toolshed. Carry less. Keep it in reach.">
+  </picture>
+</p>
+
 # Coldcut, Snip and Toolshed
 
+Together the three are called **Cut**. *Carry less. Keep it in reach.*
+
+[![license: CC BY-ND 4.0](https://img.shields.io/badge/license-CC_BY--ND_4.0-lightgrey)](LICENSE)
+[![Claude Code 2.1.330+](https://img.shields.io/badge/Claude_Code-2.1.330+-informational)](#quick-start)
+[![local: no model calls · no network code](https://img.shields.io/badge/local-no_model_calls_·_no_network_code-success)](#what-is-stored-and-where)
+
 Three small plugins for Claude Code that keep long sessions from carrying more than they need to. They run on your machine, make no model calls and contain no network code.
+
+| Plugin | What it does | Within Claude's reach through |
+|---|---|---|
+| [Coldcut](plugins/dfo-coldcut) | When a session has sat idle and its cache has expired, Coldcut shortens the conversation before the next message, so it costs less to continue. | `mcp__dfo-coldcut__oppslag` |
+| [Snip](plugins/dfo-snip) | While Claude works, Snip cuts the middle out of very large tool results. | `hent` |
+| [Toolshed](plugins/dfo-toolshed) | Toolshed puts seldom-used tools behind ToolSearch to make requests smaller. | ToolSearch |
+
+Website: [sebastian141592.github.io/Token-plugins](https://sebastian141592.github.io/Token-plugins/) (coming soon).
 
 ## Quick start
 
@@ -33,9 +55,15 @@ The values are Norwegian words: `av` is off, `skygge` is shadow (measure only, c
 
 ## What each one does
 
+<img src="bilder/coldcut.svg" alt="Coldcut" width="640">
+
 **Coldcut.** When a session has sat idle until its prompt cache has expired, the whole conversation is written to the cache again at the next message. Coldcut uses that moment to shorten it: it keeps a short head and the newest messages word for word, and the rest stays in the transcript file, where Claude can search it with the plugin's own tool, `mcp__dfo-coldcut__oppslag`. It works locally, without a model call, only when everything it needs is known, and at most once per pause. From 0.5.9 it does not cut a session where that tool is denied, so what it cuts always stays within Claude's reach.
 
+<img src="bilder/snip.svg" alt="Snip" width="640">
+
 **Snip.** When cutting a Bash result would save at least 4 000 characters (a result of about 18 500 characters or more), it is cut to its first 10 000 and last 4 000 characters. The whole result is kept in a file on your machine for up to 7 days, and Claude gets the middle back with the tool `hent` (fetch) when it needs it. A result that looks like it holds a secret is neither cut nor saved.
+
+<img src="bilder/toolshed.svg" alt="Toolshed" width="640">
 
 **Toolshed.** Some MCP tools are sent with every request but seldom used. Toolshed moves them behind ToolSearch: a moved tool starts out with only its name in the request, and Claude loads its full description when it asks ToolSearch for it.
 

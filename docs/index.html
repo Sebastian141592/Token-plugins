@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cut · Coldcut, Snip and Toolshed</title>
+  <meta name="description" content="Three small Claude Code plugins that shorten what a long session carries.">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="cut.css">
+  <link rel="stylesheet" href="paneler/coldcut.css">
+  <link rel="stylesheet" href="paneler/snip.css">
+  <link rel="stylesheet" href="paneler/toolshed.css">
+  <script type="module" src="sveip.js"></script>
+</head>
+<body>
+  <div class="cut-fremdrift" aria-hidden="true"><span></span></div>
+  <header class="cut-topp">
+    <a class="cut-merke" href="#" data-gaa="hero">Cut</a>
+    <div class="cut-topp__hoyre">
+      <a class="cut-lenke" href="https://github.com/Sebastian141592/Token-plugins" rel="noopener">GitHub</a>
+      <span class="cut-teller tnum t-meta" aria-hidden="true"><b id="cut-teller-n">1</b> / 5</span>
+    </div>
+  </header>
+
+  <nav class="cut-prikker" aria-label="Sections">
+    <button class="cut-prikk" type="button" data-gaa="hero" aria-label="Cut, 1 of 5" aria-current="true"><span class="cut-prikk__fyll"></span></button>
+    <button class="cut-prikk" type="button" data-gaa="coldcut" aria-label="Coldcut, 2 of 5"><span class="cut-prikk__fyll"></span></button>
+    <button class="cut-prikk" type="button" data-gaa="snip" aria-label="Snip, 3 of 5"><span class="cut-prikk__fyll"></span></button>
+    <button class="cut-prikk" type="button" data-gaa="toolshed" aria-label="Toolshed, 4 of 5"><span class="cut-prikk__fyll"></span></button>
+    <button class="cut-prikk" type="button" data-gaa="install" aria-label="Install, 5 of 5"><span class="cut-prikk__fyll"></span></button>
+  </nav>
+
+  <main id="flate" class="cut-flate">
+    <div class="cut-spor">
+
+      <section class="cut-panel" id="hero" data-navn="Cut" aria-label="Cut" tabindex="-1">
+        <div class="cut-panel__innhold cut-hero">
+          <div class="cut-hero__blokk">
+            <h1 class="cut-hero__tittel" data-dybde="0.14" aria-label="Cut.">
+              <span class="visually-hidden">Cut.</span>
+              <span class="cut-snitt" aria-hidden="true">
+                <span class="cut-snitt__del cut-snitt__del--over" aria-hidden="true">Cut.</span>
+                <span class="cut-snitt__del cut-snitt__del--under" aria-hidden="true">Cut.</span>
+                <span class="cut-snitt__linje" aria-hidden="true"></span>
+              </span>
+            </h1>
+            <div data-dybde="0.04">
+              <p class="cut-hero__tagline t-h2">Carry less. Keep it in reach.</p>
+              <p class="cut-hero__ingress t-lead">Three small Claude Code plugins that shorten what a long session carries. They run on your machine, make no model calls and contain no network code.</p>
+              <div class="cut-hero__knapper">
+                <button class="cut-pille" type="button" data-gaa="coldcut" style="--pille: var(--cyan)">Coldcut</button>
+                <button class="cut-pille" type="button" data-gaa="snip" style="--pille: var(--w-reread)">Snip</button>
+                <button class="cut-pille" type="button" data-gaa="toolshed" style="--pille: var(--w-sub)">Toolshed</button>
+                <button class="cut-knapp" type="button" data-gaa="install">Install</button>
+              </div>
+            </div>
+          </div>
+          <p class="cut-hint t-meta" aria-hidden="true">Scroll<span class="cut-hint__linje"></span></p>
+        </div>
+      </section>
+
+      <section class="cut-panel" id="coldcut" data-navn="Coldcut" aria-label="Coldcut" tabindex="-1">
+        <div class="cut-panel__innhold" data-mount></div>
+      </section>
+
+      <section class="cut-panel" id="snip" data-navn="Snip" aria-label="Snip" tabindex="-1">
+        <div class="cut-panel__innhold" data-mount></div>
+      </section>
+
+      <section class="cut-panel" id="toolshed" data-navn="Toolshed" aria-label="Toolshed" tabindex="-1">
+        <div class="cut-panel__innhold" data-mount></div>
+      </section>
+
+      <section class="cut-panel" id="install" data-navn="Install" aria-label="Install" tabindex="-1">
+        <div class="cut-panel__innhold">
+          <div class="cut-tekst" data-dybde="0.04">
+            <p class="cut-kicker" data-inn="0.14">Install</p>
+            <h2 class="t-h1" data-inn="0.18">Get Cut</h2>
+            <p class="cut-ingress t-lead" data-inn="0.24">Add the marketplace and install all three. <span class="text-muted">Installed as they are, they only measure until you switch them on.</span></p>
+            <div class="cut-install__meta" data-inn="0.30">
+              <p class="t-meta">Run in a terminal, then restart Claude Code. Requires Claude Code 2.1.330 or newer.</p>
+              <p class="t-meta">How much they save in real use has not been measured.</p>
+            </div>
+            <p class="cut-versjon" data-inn="0.34">Coldcut 0.5.9 · Snip 0.3.6 · Toolshed 0.2.5 · © 2026 Sebastian Swahn · CC BY-ND 4.0 · provided as is · <a class="cut-lenke-inline" href="https://github.com/Sebastian141592/Token-plugins" rel="noopener">GitHub</a></p>
+          </div>
+
+          <div class="cut-install__kode" data-dybde="0.14">
+            <div class="cut-kode">
+              <div class="cut-kode__topp">
+                <span class="t-label" id="cut-kode-install">Install</span>
+                <button class="cut-kode__kopier" type="button" aria-describedby="cut-kode-install">Copy</button>
+              </div>
+              <pre data-ikke-sveip><code><span class="cut-kode__linje" data-inn="0.26">claude plugin marketplace add Sebastian141592/Token-plugins</span><span class="cut-kode__linje" data-inn="0.31">for p in dfo-coldcut dfo-snip dfo-toolshed; do claude plugin install "$p@dfo-plugins"; done</span></code></pre>
+            </div>
+            <div>
+              <div class="cut-kode">
+                <div class="cut-kode__topp">
+                  <h3 class="t-label" id="cut-kode-paa">Switched on</h3>
+                  <button class="cut-kode__kopier" type="button" aria-describedby="cut-kode-paa">Copy</button>
+                </div>
+                <pre data-ikke-sveip><code><span class="cut-kode__linje" data-inn="0.38">claude plugin install dfo-coldcut@dfo-plugins --config modus=kutt</span><span class="cut-kode__linje" data-inn="0.43">claude plugin install dfo-snip@dfo-plugins --config tak=paa</span><span class="cut-kode__linje" data-inn="0.48">claude plugin install dfo-toolshed@dfo-plugins --config modus=paa</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="visually-hidden" aria-live="polite" id="cut-melding"></div>
+</body>
+</html>
