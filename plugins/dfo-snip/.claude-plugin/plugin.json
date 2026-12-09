@@ -1,7 +1,7 @@
 {
   "name": "dfo-snip",
   "displayName": "Snip",
-  "version": "0.3.4",
+  "version": "0.3.6",
   "engines": {
     "claude-code": ">=2.1.330"
   },
@@ -14,7 +14,7 @@
     "tak": {
       "type": "string",
       "title": "Cut large results",
-      "description": "paa (on): a Bash result over 16 000 characters (and an MCP result, when MCP results is paa) is cut to its first 10 000 and last 4 000 characters. The whole result is kept in a file for 7 days, and Claude gets the middle back with the tool hent (fetch). skygge (shadow: measure only; the default): cuts nothing, only measures what paa would cut. av (off): cuts nothing.",
+      "description": "paa (on): a Bash result (and an MCP result, when MCP results is paa) whose cut saves at least 4 000 characters is cut to its first 10 000 and last 4 000 characters. The whole result is kept in a file for 7 days (see Days saved results are kept), and Claude gets the middle back with the tool hent (fetch). skygge (shadow: measure only; the default): cuts nothing, only measures what paa would cut. av (off): cuts nothing.",
       "options": [
         "av",
         "skygge",
@@ -51,6 +51,41 @@
         "paa"
       ],
       "default": "av"
+    },
+    "rens": {
+      "type": "string",
+      "title": "Remove noise",
+      "description": "paa (on): while Cut large results is on, equal lines in a cut result are shown once and, when MCP results is paa, JSON from MCP tools loses its indentation. av (off; the default): neither.",
+      "options": [
+        "av",
+        "paa"
+      ],
+      "default": "av"
+    },
+    "terminal": {
+      "type": "string",
+      "title": "Terminal noise",
+      "description": "paa (on): while Cut large results is on, color codes and lines a progress bar wrote over are taken out of Bash results; in a result that is not cut, what is taken out is not saved anywhere. av (off; the default): Bash results keep every character.",
+      "options": [
+        "av",
+        "paa"
+      ],
+      "default": "av"
+    },
+    "dager": {
+      "type": "string",
+      "title": "Days saved results are kept",
+      "description": "How many days (1 to 7; the default is 7) a saved result stays on your machine. Older ones are emptied when a session starts and when it ends.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "default": "7"
     }
   }
 }

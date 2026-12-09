@@ -44,6 +44,13 @@ export const AVVIST_TEGN = 240
 export const STI_MAKS = 300             // T33 (0.5.5, T32 M1): the longest path the head takes, in characters
 // T27 (0.5.3, T23 #3): the option stubber. A tool result of more than STUB_STOR characters in a finished turn of the tail is kept as its first STUB_FORST and last
 // STUB_SIST characters, with a line of the way back. 8 000 is T23's size; the three are characters.
+// T34 (0.5.6, T31 K5): what the assistant said between tool calls that names a decision or a finding: at most this much a turn, each sentence at most
+// UNDERVEIS_SETNING, before the answer (plan.ts underveis)
+export const UNDERVEIS_TEGN = 200                 // T39 (0.5.7): was 400; one turn's notes fit in what format 3 saves (SPART3), so the head is no longer than 0.5.5's
+export const UNDERVEIS_SETNING = 200
+// T37 A3 (0.5.6): under the option stubber, a result in the tail that a later call with the same tool and input gave again, word for word, becomes a
+// short stub; only one of at least this many characters
+export const DUBLETT_MIN = 300
 export const STUB_STOR = 8000
 export const STUB_FORST = 2000
 export const STUB_SIST = 1000

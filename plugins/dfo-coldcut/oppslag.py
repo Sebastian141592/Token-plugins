@@ -23,9 +23,14 @@ def merke(b):
     return f"result of {b.get('name')} {hva[:200]}".strip().replace("\n", " ")
 
 
+VERKTOY = "mcp__dfo-coldcut__oppslag"   # T34 (0.5.6): the lookup as the mod's own tool (hooks/oppslag.ts)
+
+
 def eget_oppslag(b):
     """T24 KC-4: the mod's own lookup only, as plan.ts kommando() writes it: Bash, `python3 '<root>/oppslag.py' '<log>' <words>`. Any other call that
-    names oppslag.py (a Read or an Edit of such a file, say) is searched like the rest."""
+    names oppslag.py (a Read or an Edit of such a file, say) is searched like the rest. T34 (0.5.6): and a call of the lookup tool."""
+    if b.get("name") == VERKTOY:
+        return True
     inn = b.get("input") if isinstance(b.get("input"), dict) else {}
     k = inn.get("command")
     return b.get("name") == "Bash" and isinstance(k, str) and k.startswith("python3 ") and "/oppslag.py' '" in k

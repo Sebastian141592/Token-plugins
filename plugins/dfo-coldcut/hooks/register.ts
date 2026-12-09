@@ -9,9 +9,10 @@ import type { Register, SessionMessage } from 'claude-code'
 import { les_ende, motor_felt, velg, type Kilde, type Motor } from './kilde'
 import { kommando, les_api, plan, type Melding } from './plan'
 import { er_eget, etter_avvist, les_hale, les_hode_valg, les_kald_min, les_slakk, les_stubber, les_varm_min, modus, naer, stopp_grunn, ttl, vurder, vurder_varm, GRENSE_MS, HALE, HODE, MERKE, MIN_TOKENS, SLAKK_MS, UT_MAKS, VARM_MIN, type Modus, type Okt, beskjed, foreldre, SPERRE, SPERRE_GAMMEL } from './regel'
+import { OPPSLAG, VERKTOY, sok_i_loggen } from './oppslag'
 import { bruk_av, forbruk_rad, hoppet_rad, legg_til, okt_navn, periode_rad, skriv_linje, start_rad, stopp_rad, tall, tom, VEKKES, type Rad, type Ved } from './regnskap'
 
-const VERSJON = '0.5.5'                               // the manifest's (test_versjon.py)
+const VERSJON = '0.5.8'                               // the manifest's (test_versjon.py)
 const TIKK_MS = 30000
 const HVILER = ['completed', 'failed', 'killed', 'idle']
 const SKIP = { skip: 'coldcut: left as it is' }
@@ -63,6 +64,7 @@ let hoved = tom()                                     // the requests since the 
 let under = tom()                                     //   the subagents',
 let komp = tom()                                      //   and the engine's own compactions'
 
+let verktoy: string | undefined                       // T34 (0.5.6): the lookup tool, when this process registered it; else the Bash line of 0.5.5
 let kjede: Promise<void> = Promise.resolve()
 // One line at a time, in order; a failed write never stands in the way of the session. `gammel` is the line this one replaces, where it stands.
 function skriv($: Dollar, rad: object, gammel?: object): Promise<void> {
@@ -118,8 +120,11 @@ async function lag_plan($: Dollar, ms: readonly Melding[], tokens: number, varm 
   let api: ReturnType<typeof les_api>
   try { api = les_api(await $.session.messages({ as: 'api' })) } catch { /* unknown: no row with answers can stand in the tail */ }
   let oppslag: string | undefined
-  try { oppslag = kommando((await $.process.hookEnv()).CLAUDE_PLUGIN_ROOT, (await $.session.info()).transcriptPath) } catch { /* no lookup line */ }
-  return plan(ms, api, tokens, oppslag, varm, hale_valg, hode_valg, stubber_valg)
+  let bash: string | undefined
+  try { bash = kommando((await $.process.hookEnv()).CLAUDE_PLUGIN_ROOT, (await $.session.info()).transcriptPath) } catch { /* no lookup line */ }
+  oppslag = verktoy ?? bash                             // T34: the head names the tool, with no path (format 3); else 0.5.5's Bash line
+  // T39: with the tool, 0.5.5's line too, so the head has 0.5.5's room, keeps what 0.5.5's kept and is no longer
+  return plan(ms, api, tokens, oppslag, varm, hale_valg, hode_valg, stubber_valg, verktoy ? bash : undefined)
 }
 
 const agenter = async ($: Dollar): Promise<number> => (await $.agent.list()).filter((a: { status: string }) => !HVILER.includes(a.status)).length
@@ -375,7 +380,11 @@ export const register: Register = (on, options) => {
     if (innstilt !== 'av' && !(await motor_klar($))) innstilt = 'av'
     klokke?.cancel()
     klokke = undefined
+    verktoy = undefined
     if (innstilt !== 'av') {
+      // T34: the lookup tool, in the tool list from the next prompt on, before anything can be cut; a registration that fails leaves the Bash line.
+      // Only in kutt: skygge writes no head that names it, and the tool in the list would cost each request its description (T37)
+      if (innstilt === 'kutt') try { verktoy = (await $.tool.register(OPPSLAG))?.tool === VERKTOY ? VERKTOY : undefined } catch { /* the Bash line of 0.5.5 */ }
       slakk = les_slakk(await $.env.get('DFO_COLDCUT_SLAKK'), options?.slakk)   // T24: before the timer or the start decides anything
       kald_min = les_kald_min(options?.kald_min)       // T27: the same for the smallest context a cold cut is made at
       hale_valg = les_hale(options?.hale)              // T27: and for what a cut keeps
@@ -495,6 +504,10 @@ export const register: Register = (on, options) => {
     }
     return r
   }).catch(($, e, next) => next(e))
+
+  // T34 (0.5.6): the lookup tool, answered here, ahead of the permission check: it only reads this session's log (oppslag.ts)
+  on('tool.call', { tool: VERKTOY }, ($, e) => sok_i_loggen($, e as unknown as Record<string, unknown>))
+    .catch(() => ({ deny: 'coldcut: the lookup failed, so nothing was searched; try other words, or say that you cannot see it' }))
 
   // T19 R1-2: in av the mod does nothing, so every compaction goes on, also one whose text begins with the mark
   on('session.compact', async ($, e, next) => {

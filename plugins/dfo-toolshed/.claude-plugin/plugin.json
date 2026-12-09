@@ -1,11 +1,11 @@
 {
   "name": "dfo-toolshed",
   "displayName": "Toolshed",
-  "version": "0.2.3",
+  "version": "0.2.5",
   "engines": {
     "claude-code": ">=2.1.330"
   },
-  "description": "Toolshed keeps seldom-used tools out of every request and loads each one the moment Claude needs it. All tools still work.",
+  "description": "Toolshed puts seldom-used tools behind ToolSearch to make requests smaller. Claude loads them with ToolSearch when it needs them.",
   "author": {
     "name": "Sebastian Swahn"
   },
@@ -14,7 +14,7 @@
     "modus": {
       "type": "string",
       "title": "Move seldom-used tools",
-      "description": "paa (on): the tools on the list are kept out of every request (only their names stay), and Claude loads each one with ToolSearch when it needs it. This applies from the next new session; a resumed session keeps its tools as they were. skygge (shadow: measure only; the default): moves nothing, only counts what paa would move. av (off): does nothing.",
+      "description": "paa (on): the tools on the list start out with only their names in the request, and Claude loads each one with ToolSearch when it needs it. This applies from the next new session; a resumed session keeps its tools as they were. skygge (shadow: measure only; the default): moves nothing, only counts what paa would move. av (off): does nothing.",
       "options": [
         "av",
         "skygge",
@@ -25,7 +25,7 @@
     "liste": {
       "type": "string",
       "title": "Tool list",
-      "description": "Comma-separated name prefixes of the MCP tools to move, such as mcp__Claude_Browser__. Empty: the standard list (the browser, visualize and artifacts tools and the docs connector). A list replaces the standard list; begin it with + to add to the standard list instead, for example +mcp__terminal__,mcp__x__ (the standard list and those two prefixes). Never moved: the app's own tools (mcp__ccd_), the dfo plugins' own tools (mcp__dfo-) and the tools an agent file names in its tools list.",
+      "description": "Comma-separated name prefixes of the MCP tools to move, such as mcp__terminal__. Empty: the standard list (the artifacts tools; not the browser, which the Claude app says is already loaded, and not the visualize tools or the docs connector). A list replaces the standard list; begin it with + to add to the standard list instead, for example +mcp__Claude_Browser__,mcp__terminal__ (the standard list and those two prefixes). Never moved: the app's own tools (mcp__ccd_), the dfo plugins' own tools (mcp__dfo-) and the tools named in the tools list of an agent file that Toolshed can read.",
       "default": ""
     }
   }

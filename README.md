@@ -25,19 +25,19 @@ Restart Claude Code afterwards. Run the commands in a terminal. The plugins then
 
 | Plugin | What it does | Measures only until you set | Switched on with |
 |---|---|---|---|
-| [Coldcut](plugins/dfo-coldcut) 0.5.5 | After an idle pause, shortens a long conversation before your next message | `modus` = `skygge` (shadow: measure only) | `modus` = `kutt` (cut) |
-| [Snip](plugins/dfo-snip) 0.3.4 | Cuts the middle out of very large tool results and lets Claude fetch it when needed | `tak` = `skygge` | `tak` = `paa` (on) |
-| [Toolshed](plugins/dfo-toolshed) 0.2.3 | Keeps seldom-used MCP tools out of every request | `modus` = `skygge` | `modus` = `paa` |
+| [Coldcut](plugins/dfo-coldcut) 0.5.8 | After an idle pause, shortens a long conversation before your next message | `modus` = `skygge` (shadow: measure only) | `modus` = `kutt` (cut) |
+| [Snip](plugins/dfo-snip) 0.3.6 | Cuts the middle out of very large tool results and lets Claude fetch it when needed | `tak` = `skygge` | `tak` = `paa` (on) |
+| [Toolshed](plugins/dfo-toolshed) 0.2.5 | Puts seldom-used MCP tools behind ToolSearch to make requests smaller | `modus` = `skygge` | `modus` = `paa` |
 
 The values are Norwegian words: `av` is off, `skygge` is shadow (measure only, change nothing), `paa` is on and `kutt` is cut. Each plugin's README lists every option.
 
 ## What each one does
 
-**Coldcut.** When a session has sat idle until its prompt cache has expired, the whole conversation is written to the cache again at the next message. Coldcut uses that moment to shorten it: it keeps a short head and the newest messages word for word, and the rest stays in the transcript file, where it can be searched. It works locally, without a model call, only when everything it needs is known, and at most once per pause.
+**Coldcut.** When a session has sat idle until its prompt cache has expired, the whole conversation is written to the cache again at the next message. Coldcut uses that moment to shorten it: it keeps a short head and the newest messages word for word, and the rest stays in the transcript file, where Claude can search it with the plugin's own tool, `mcp__dfo-coldcut__oppslag`. It works locally, without a model call, only when everything it needs is known, and at most once per pause.
 
-**Snip.** A Bash result of more than 16 000 characters is cut to its first 10 000 and last 4 000 characters. The whole result is kept in a file on your machine for 7 days, and Claude gets the middle back with the tool `hent` (fetch) when it needs it.
+**Snip.** When cutting a Bash result would save at least 4 000 characters (a result of about 18 500 characters or more), it is cut to its first 10 000 and last 4 000 characters. The whole result is kept in a file on your machine for up to 7 days, and Claude gets the middle back with the tool `hent` (fetch) when it needs it. A result that looks like it holds a secret is neither cut nor saved.
 
-**Toolshed.** Some MCP tools are sent with every request but seldom used. Toolshed moves them behind ToolSearch, so their descriptions stay out of the request until Claude asks for one. All tools still work.
+**Toolshed.** Some MCP tools are sent with every request but seldom used. Toolshed moves them behind ToolSearch: a moved tool starts out with only its name in the request, and Claude loads its full description when it asks ToolSearch for it.
 
 ## Change an option later
 
@@ -75,7 +75,7 @@ This also removes the plugin's data folder (see below). Add `--keep-data` to kee
 Everything stays on your machine, in each plugin's data folder under your Claude config folder (`plugins/data/`, by default `~/.claude/plugins/data/`). Nothing is stored inside your projects.
 
 - **Coldcut** keeps a ledger of numbers and fixed words (token counts, times, the reason for a decision), never message text, names or paths. You can keep one project from ever being cut by putting an empty file named `.dfo-coldcut-av` in its folder.
-- **Snip** keeps a ledger of numbers, and the whole cut-out results (in `svar/`), with whatever they contain. They are emptied the first time Snip starts once they are 7 days old, so not while Snip is off. To delete them earlier, move that folder to the trash.
+- **Snip** keeps a ledger of numbers, and the whole cut-out results (in `svar/`), with whatever they contain. Each one is emptied once it is older than 7 days (or the number of days set with `dager`), when a session starts or ends. To delete them earlier, move that folder to the trash.
 - **Toolshed** keeps a small ledger of numbers and fixed words, never a tool's name.
 
 ## Troubleshooting
